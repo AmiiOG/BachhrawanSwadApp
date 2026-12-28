@@ -219,11 +219,11 @@
         <div id="funContainer"></div>
       </section>
 
-      <!-- TAB 5: ACCOUNT (Chai Pass, Wallet, Orders, Auth) -->
+      <!-- TAB 5: ACCOUNT & FULL WEBSITE DASHBOARD -->
       <section id="tab-account" class="tab-pane">
-        <!-- 3D Digital Chai Pass -->
+        <!-- 3D Digital Chai Pass Summary -->
         <div class="chai-pass-3d">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <div>
               <div style="font-size:11px;letter-spacing:1px;color:#fcd34d;font-weight:700;">DIGITAL CHAI PASS</div>
               <div id="passHolderName" class="display-font" style="font-size:21px;color:#fff;">मेहमान ग्राहक</div>
@@ -232,13 +232,13 @@
           </div>
           <div style="display:flex;justify-content:space-between;align-items:flex-end;">
             <div>
-              <div style="font-size:11px;color:#f3d9b1;" data-i18n="chaiPointsLbl">चाय पॉइंट्स</div>
-              <div id="passPoints" style="font-size:22px;font-weight:800;color:#ffd57e;">0 ☕</div>
+              <div style="font-size:11px;color:#f3d9b1;" data-i18n="chaiPointsLbl">चाय पास</div>
+              <div id="passPoints" style="font-size:22px;font-weight:800;color:#ffd57e;">0 / 7 ☕</div>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:11px;color:#f3d9b1;" data-i18n="walletLbl">वॉलेट बैलेंस</div>
+              <div style="font-size:11px;color:#f3d9b1;" data-i18n="walletLbl">स्वाद वॉलेट</div>
               <div style="display:flex;align-items:center;gap:8px;">
-                <div id="passWallet" style="font-size:18px;font-weight:800;color:#86efac;">₹0</div>
+                <div id="passWallet" style="font-size:18px;font-weight:800;color:#86efac;">₹0.00</div>
                 <button class="chip-btn" style="padding:4px 9px;font-size:10px;" onclick="window.openWalletSheet()" data-i18n="addMoneyBtn">+ जोड़ें</button>
               </div>
             </div>
@@ -246,12 +246,7 @@
         </div>
 
         <div id="authCard" class="card-3d"></div>
-
-        <div class="section-head">
-          <h2 class="display-font" data-i18n="ordersHead">मेरे ऑर्डर्स</h2>
-          <span id="ordersCountLbl">0</span>
-        </div>
-        <div id="ordersContainer"></div>
+        <div id="dashboardArea"></div>
       </section>
     </main>
 

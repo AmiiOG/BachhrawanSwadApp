@@ -26,6 +26,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  onSnapshot,
   serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
@@ -979,25 +980,71 @@ window.signOutUser = async function() {
   showToast(lang === 'hi' ? 'लॉगआउट हो गया' : 'Logged out');
 };
 
+let dashTab = 'orders';
+let walletBal = 0;
+let chaiStamps = 0;
+let chaiVisits = 0;
+let userTokens = [];
+let orderStatusFilter = 'All';
+let userPhone = '';
+let dashUnsubs = [];
+
+window.setDashTab = function(tab) {
+  dashTab = tab;
+  renderAccount();
+};
+
+window.setOrderFilter = function(st) {
+  orderStatusFilter = st;
+  ordersPage = 0;
+  renderAccount();
+};
+
 window.setOrdersPage = function(p) {
   ordersPage = p;
   renderAccount();
 };
 
+window.saveUserProfile = async function() {
+  if (!currentUser) return;
+  const newName = (document.getElementById('profNameIn')?.value || '').trim();
+  const newPhone = (document.getElementById('profPhoneIn')?.value || '').trim();
+  if (!newName) { showToast(lang === 'hi' ? 'नाम लिखें' : 'Enter your name'); return; }
+  try {
+    await updateProfile(currentUser, { displayName: newName });
+    await setDoc(doc(db, 'users', currentUser.uid), { name: newName, phone: newPhone }, { merge: true });
+    userPhone = newPhone;
+    showToast(lang === 'hi' ? 'प्रोफ़ाइल सेव हो गई ✅' : 'Profile saved ✅');
+    renderAccount();
+  } catch (e) {
+    showToast((e && e.message) || 'Save error');
+  }
+};
+
+function formatOrderDT(o) {
+  if (o.dateText) return o.dateText;
+  if (o.date) return o.date;
+  const ts = o.timestamp || o.createdAt;
+  if (ts && ts.toDate) {
+    const d = ts.toDate();
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
+           d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  }
+  return 'Recent';
+}
+
 function renderAccount() {
   const authCard = document.getElementById('authCard');
-  const ordersEl = document.getElementById('ordersContainer');
+  const dashEl = document.getElementById('dashboardArea');
   const nameEl = document.getElementById('passHolderName');
   const ptsEl = document.getElementById('passPoints');
   const walEl = document.getElementById('passWallet');
-  const cntEl = document.getElementById('ordersCountLbl');
-  if (!authCard || !ordersEl) return;
+  if (!authCard || !dashEl) return;
 
   if (!currentUser) {
     if (nameEl) nameEl.textContent = t('guestName');
-    if (ptsEl) ptsEl.textContent = '0 ☕';
-    if (walEl) walEl.textContent = '₹0';
-    if (cntEl) cntEl.textContent = '0';
+    if (ptsEl) ptsEl.textContent = '0 / 7 ☕';
+    if (walEl) walEl.textContent = '₹0.00';
     authCard.innerHTML = `
       <div class="segmented" style="margin-bottom:12px;">
         <button class="seg-btn ${authTabMode === 'login' ? 'active' : ''}" onclick="window.setAuthMode('login')">${t('loginTab')}</button>
@@ -1015,11 +1062,14 @@ function renderAccount() {
         : `<button class="btn-3d btn-gold" style="width:100%;" onclick="window.handleEmailRegister()">${t('regBtn')}</button>`
       }
     `;
-    ordersEl.innerHTML = `<div class="card-3d" style="text-align:center;color:#6e5e54;">${t('ordersLoginMsg')}</div>`;
+    dashEl.innerHTML = `<div class="card-3d" style="text-align:center;color:#6e5e54;">${t('ordersLoginMsg')}</div>`;
     return;
   }
 
   if (nameEl) nameEl.textContent = currentUser.displayName || currentUser.email || 'Customer';
+  if (ptsEl) ptsEl.textContent = `${chaiStamps} / 7 ☕`;
+  if (walEl) walEl.textContent = `₹${Number(walletBal).toFixed(2)}`;
+
   authCard.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -1033,30 +1083,119 @@ function renderAccount() {
     </div>
   `;
 
-  if (cntEl) cntEl.textContent = `${userOrders.length}`;
-  if (!userOrders.length) {
-    ordersEl.innerHTML = `<div class="card-3d" style="text-align:center;color:#6e5e54;">${t('noOrdersMsg')}</div>`;
-    return;
+  const dTabs = [
+    { id: 'orders', lbl: lang === 'hi' ? '📦 ऑर्डर्स' : '📦 Orders' },
+    { id: 'chaipass', lbl: lang === 'hi' ? '☕ चाय पास' : '☕ Chai Pass' },
+    { id: 'wallet', lbl: lang === 'hi' ? '💳 वॉलेट' : '💳 Wallet' },
+    { id: 'tokens', lbl: lang === 'hi' ? '🎫 टोकन' : '🎫 Tokens' },
+    { id: 'profile', lbl: lang === 'hi' ? '👤 प्रोफ़ाइल' : '👤 Profile' }
+  ];
+  const pillsHtml = `<div class="chips-row">${dTabs.map(dt =>
+    `<button class="filter-chip ${dashTab === dt.id ? 'active' : ''}" onclick="window.setDashTab('${dt.id}')">${dt.lbl}</button>`
+  ).join('')}</div>`;
+
+  let bodyHtml = '';
+  if (dashTab === 'orders') {
+    const filters = ['All', 'Pending', 'Completed'];
+    const fHtml = `<div class="chips-row">${filters.map(f =>
+      `<button class="filter-chip ${orderStatusFilter === f ? 'active' : ''}" onclick="window.setOrderFilter('${f}')">${f}</button>`
+    ).join('')}</div>`;
+    const filtered = orderStatusFilter === 'All'
+      ? userOrders
+      : userOrders.filter(o => String(o.status || '').toLowerCase().includes(orderStatusFilter.toLowerCase()));
+    if (!filtered.length) {
+      bodyHtml = fHtml + `<div class="card-3d" style="text-align:center;color:#6e5e54;">${t('noOrdersMsg')}</div>`;
+    } else {
+      const perPage = 4;
+      const start = ordersPage * perPage;
+      const slice = filtered.slice(start, start + perPage);
+      const totalPages = Math.ceil(filtered.length / perPage);
+      bodyHtml = fHtml + slice.map(o => {
+        const itemsTxt = o.itemSummary || o.itemsText || (Array.isArray(o.items) ? o.items.map(x => `${x.name} × ${x.qty || 1}`).join(', ') : 'Bachhrawan Swad Order');
+        const amt = o.total || o.amount || '';
+        return `
+          <div class="card-3d tappable" onclick="window.switchTab('shop')">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="color:#d35400;">#${esc(o.orderId || o.id.slice(0, 8))}</strong>
+              <span class="live-pill live-pill-light" style="font-size:10px;">${esc(o.status || 'Confirmed')}</span>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#231812;">${esc(itemsTxt)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;">
+              <span style="color:#6e5e54;">${esc(formatOrderDT(o))}</span>
+              ${amt ? `<strong style="color:#27ae60;">₹${esc(amt)}</strong>` : ''}
+            </div>
+          </div>`;
+      }).join('') + (totalPages > 1 ? `
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn-3d btn-ghost" ${ordersPage === 0 ? 'disabled style="opacity:0.4;"' : ''} onclick="window.setOrdersPage(${ordersPage - 1})">${t('prevBtn')}</button>
+          <button class="btn-3d btn-ghost" ${ordersPage >= totalPages - 1 ? 'disabled style="opacity:0.4;"' : ''} onclick="window.setOrdersPage(${ordersPage + 1})">${t('nextBtn')}</button>
+        </div>` : '');
+    }
+  } else if (dashTab === 'chaipass') {
+    const slots = Array.from({ length: 7 }, (_, idx) => {
+      const filled = (idx + 1) <= chaiStamps;
+      return `<div style="padding:10px 4px;border-radius:12px;text-align:center;border:1.5px ${filled ? 'solid #27ae60;background:#eafaf1;color:#27ae60' : 'dashed #ebdccb;background:#fbf7ee;color:#6e5e54'};font-weight:800;font-size:12px;">
+        <div style="font-size:18px;">${filled ? '☕' : '○'}</div>
+        <div>${filled ? '✓' : idx + 1}</div>
+      </div>`;
+    }).join('');
+    bodyHtml = `
+      <div class="card-3d">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="color:#231812;">${lang === 'hi' ? '7-स्टैम्प चाय पास' : '7-Stamp Chai Pass'}</strong>
+          <span class="live-pill live-pill-light">${chaiStamps} / 7</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px;">${slots}</div>
+        <div style="font-size:13px;font-weight:700;color:#231812;">
+          ${chaiStamps >= 7
+            ? (lang === 'hi' ? '7 / 7 पूरे हुए! काउंटर पर अपना चाय पास दिखाएं ☕❤️' : '7 / 7 Complete! Show Chai Pass at counter ☕❤️')
+            : (lang === 'hi' ? `आपके ${chaiStamps} / 7 विज़िट पूरे हुए — ${7 - chaiStamps} और बाकी!` : `${chaiStamps} / 7 visits done — ${7 - chaiStamps} more to go!`)}
+        </div>
+        <div style="font-size:12px;color:#6e5e54;margin-top:6px;">${lang === 'hi' ? 'कुल विज़िट' : 'Total Visits'}: <strong>${chaiVisits}</strong> • ID: <strong>${esc(currentUser.uid.slice(0, 8))}</strong></div>
+      </div>`;
+  } else if (dashTab === 'wallet') {
+    bodyHtml = `
+      <div class="card-3d">
+        <div style="font-size:12px;color:#6e5e54;">${lang === 'hi' ? 'मौजूदा वॉलेट बैलेंस' : 'Current Wallet Balance'}</div>
+        <div style="font-size:32px;font-weight:800;color:#27ae60;margin:4px 0;">₹${Number(walletBal).toFixed(2)}</div>
+        <div style="font-size:11px;color:#6e5e54;margin-bottom:12px;">User ID: ${esc(currentUser.uid.slice(0, 12))}...</div>
+        <button class="btn-3d btn-gold" style="width:100%;" onclick="window.openWalletSheet()">💳 ${lang === 'hi' ? 'वॉलेट रिचार्ज करें (5% बोनस)' : 'Recharge Wallet (5% Bonus)'}</button>
+      </div>`;
+  } else if (dashTab === 'tokens') {
+    const buyBtns = BUSINESS.tokenOptions.map(amt => {
+      const upi = `upi://pay?pa=${encodeURIComponent(BUSINESS.upiId)}&pn=${encodeURIComponent(BUSINESS.upiName)}&am=${amt}&cu=INR&tn=${encodeURIComponent('Swad Token')}`;
+      return `<a href="${upi}" class="btn-3d btn-ghost" style="text-decoration:none;min-width:85px;">₹${amt}</a>`;
+    }).join('');
+    const listHtml = userTokens.length
+      ? userTokens.map(tk => `
+          <div class="card-3d" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong style="color:#d35400;">#${esc(tk.token || tk.id.slice(0, 6))}</strong>
+              <div style="font-size:11px;color:#6e5e54;">${esc(formatOrderDT(tk))}</div>
+            </div>
+            <div style="text-align:right;">
+              <strong style="color:#27ae60;">₹${esc(tk.amount || 0)}</strong>
+              <div style="font-size:11px;color:#6e5e54;">${esc(tk.status || 'Active')}</div>
+            </div>
+          </div>`).join('')
+      : `<div class="card-3d" style="text-align:center;color:#6e5e54;">${lang === 'hi' ? 'अभी कोई टोकन नहीं है।' : 'No tokens yet.'}</div>`;
+    bodyHtml = `
+      <div class="card-3d">
+        <div style="font-weight:800;color:#d35400;margin-bottom:8px;">${lang === 'hi' ? 'नया टोकन लें (UPI)' : 'Buy New Token (UPI)'}</div>
+        <div class="btn-row">${buyBtns}</div>
+      </div>` + listHtml;
+  } else if (dashTab === 'profile') {
+    bodyHtml = `
+      <div class="card-3d">
+        <div style="font-weight:800;color:#231812;margin-bottom:10px;">${lang === 'hi' ? 'प्रोफ़ाइल सेटिंग्स' : 'Profile Settings'}</div>
+        <input id="profNameIn" class="app-input" value="${esc(currentUser.displayName || '')}" placeholder="${lang === 'hi' ? 'आपका नाम' : 'Full Name'}" />
+        <input id="profPhoneIn" class="app-input" type="tel" value="${esc(userPhone)}" placeholder="${lang === 'hi' ? 'मोबाइल नंबर' : 'Mobile Number'}" />
+        <input class="app-input" value="${esc(currentUser.email || '')}" readonly style="opacity:0.7;" />
+        <button class="btn-3d btn-gold" style="width:100%;" onclick="window.saveUserProfile()">💾 ${lang === 'hi' ? 'बदलाव सेव करें' : 'Save Changes'}</button>
+      </div>`;
   }
 
-  const perPage = 3;
-  const start = ordersPage * perPage;
-  const slice = userOrders.slice(start, start + perPage);
-  const totalPages = Math.ceil(userOrders.length / perPage);
-
-  ordersEl.innerHTML = slice.map(o => `
-    <div class="card-3d">
-      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-        <strong style="color:#d35400;">#${esc(o.id.slice(0, 6))}</strong>
-        <span class="live-pill live-pill-light" style="font-size:10px;">${esc(o.status || 'Confirmed')}</span>
-      </div>
-      <div style="font-size:13px;color:#231812;">${esc(o.itemSummary || o.itemsText || 'Bachhrawan Swad Order')}</div>
-      <div style="font-size:11px;color:#6e5e54;margin-top:4px;">${esc(o.dateText || '')}</div>
-    </div>`).join('') + (totalPages > 1 ? `
-    <div class="btn-row" style="margin-top:8px;">
-      <button class="btn-3d btn-ghost" ${ordersPage === 0 ? 'disabled style="opacity:0.4;"' : ''} onclick="window.setOrdersPage(${ordersPage - 1})">${t('prevBtn')}</button>
-      <button class="btn-3d btn-ghost" ${ordersPage >= totalPages - 1 ? 'disabled style="opacity:0.4;"' : ''} onclick="window.setOrdersPage(${ordersPage + 1})">${t('nextBtn')}</button>
-    </div>` : '');
+  dashEl.innerHTML = pillsHtml + bodyHtml;
 }
 
 window.openTrackSheet = function() {
@@ -1069,6 +1208,8 @@ window.openTrackSheet = function() {
 };
 
 onAuthStateChanged(auth, async (user) => {
+  dashUnsubs.forEach(fn => { try { fn(); } catch {} });
+  dashUnsubs = [];
   currentUser = user;
   const avBtn = document.getElementById('topAvatarBtn');
   if (avBtn) {
@@ -1078,22 +1219,38 @@ onAuthStateChanged(auth, async (user) => {
   }
   if (user) {
     try {
-      const uDoc = await getDoc(doc(db, 'users', user.uid));
-      if (uDoc.exists()) {
-        const d = uDoc.data();
-        const ptsEl = document.getElementById('passPoints');
-        const walEl = document.getElementById('passWallet');
-        if (ptsEl) ptsEl.textContent = `${d.chaiPoints || 0} ☕`;
-        if (walEl) walEl.textContent = `₹${d.walletBalance || 0}`;
+      const uSnap = await getDoc(doc(db, 'users', user.uid));
+      if (uSnap.exists()) userPhone = uSnap.data().phone || '';
+    } catch {}
+    dashUnsubs.push(onSnapshot(doc(db, 'swad_wallets', user.uid), (snap) => {
+      walletBal = snap.exists() ? (Number(snap.data().balance) || 0) : 0;
+      renderAccount();
+    }, () => {}));
+    dashUnsubs.push(onSnapshot(doc(db, 'chai_passes', user.uid), (snap) => {
+      if (snap.exists()) {
+        chaiStamps = Math.max(0, Math.min(7, Number(snap.data().stamps) || 0));
+        chaiVisits = Number(snap.data().totalVisits) || 0;
+      } else {
+        chaiStamps = 0;
+        chaiVisits = 0;
       }
-      const q = query(collection(db, 'orders'), where('userId', '==', user.uid), orderBy('createdAt', 'desc'));
-      const snap = await getDocs(q);
-      userOrders = snap.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
-    } catch {
-      userOrders = [];
-    }
+      renderAccount();
+    }, () => {}));
+    dashUnsubs.push(onSnapshot(query(collection(db, 'orders'), where('userId', '==', user.uid), orderBy('timestamp', 'desc')), (snap) => {
+      userOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAccount();
+    }, () => {}));
+    dashUnsubs.push(onSnapshot(query(collection(db, 'tokens'), where('userId', '==', user.uid), orderBy('timestamp', 'desc')), (snap) => {
+      userTokens = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAccount();
+    }, () => {}));
   } else {
+    walletBal = 0;
+    chaiStamps = 0;
+    chaiVisits = 0;
     userOrders = [];
+    userTokens = [];
+    userPhone = '';
   }
   renderAccount();
 });
