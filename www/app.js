@@ -10,6 +10,7 @@ import {
   onAuthStateChanged,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithCredential,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   updateProfile,
@@ -870,24 +871,25 @@ window.setAuthMode = function(mode) {
 
 window.handleGoogleLogin = async function() {
   const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-  if (isNative) {
-    window.openSheet(`
-      <div class="display-font" style="font-size:21px;color:#231812;font-weight:800;margin-bottom:8px;">
-        ${lang === 'hi' ? 'Google लॉगिन सूचना 🔐' : 'Google Login Info 🔐'}
-      </div>
-      <div style="font-size:13px;color:#231812;line-height:1.55;margin-bottom:12px;">
-        ${lang === 'hi'
-          ? 'Android APK में Google लॉगिन चालू करने के लिए Firebase Console में Android ऐप और SHA-1 जोड़ना ज़रूरी है।<br/><br/><b>अभी तुरंत लॉगिन करने के लिए:</b> नीचे बटन दबाकर ईमेल और पासवर्ड से लॉगिन करें या नया खाता बनाएँ!'
-          : 'Native Google Sign-In in an Android APK requires adding the Android app + SHA-1 in Firebase Console.<br/><br/><b>To login right now:</b> Use Email & Password Login or Create Account (works instantly inside the app)!'}
-      </div>
-      <div style="background:#fbf7ee;border:1px solid #ebdccb;border-radius:12px;padding:10px;font-size:11px;color:#6e5e54;word-break:break-all;margin-bottom:12px;">
-        <strong>Package:</strong> com.bachhrawanswad.app<br/>
-        <strong>SHA-1:</strong> 0F:B2:18:AA:12:F7:49:7B:58:DC:AB:96:61:E9:BA:4C:49:19:42:5C
-      </div>
-      <button class="btn-3d btn-gold" style="width:100%;" onclick="window.closeSheet();document.getElementById('authEmail')?.focus();">
-        ${lang === 'hi' ? 'ईमेल व पासवर्ड से लॉगिन करें' : 'Use Email & Password Login'}
-      </button>
-    `);
+  if (isNative && window.Capacitor?.Plugins?.FirebaseAuthentication) {
+    try {
+      showToast(lang === 'hi' ? 'Google लॉगिन खुल रहा है...' : 'Opening Google Sign-In...');
+      const res = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
+      const idToken = res?.credential?.idToken;
+      if (!idToken) {
+        throw new Error(lang === 'hi' ? 'Google टोकन नहीं मिला' : 'No Google ID token returned');
+      }
+      const cred = GoogleAuthProvider.credential(idToken);
+      const userCred = await signInWithCredential(auth, cred);
+      await setDoc(doc(db, 'users', userCred.user.uid), {
+        name: userCred.user.displayName || 'Customer',
+        email: userCred.user.email || '',
+        photoURL: userCred.user.photoURL || ''
+      }, { merge: true });
+      showToast(lang === 'hi' ? 'Google लॉगिन सफल! ❤️' : 'Google login successful! ❤️');
+    } catch (e) {
+      showToast((e && e.message) || (lang === 'hi' ? 'Google लॉगिन रद्द या त्रुटि' : 'Google login cancelled/error'));
+    }
     return;
   }
   try {

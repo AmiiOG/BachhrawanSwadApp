@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "441423564810",
+    "project_id": "bachhrawan-swad",
+    "storage_bucket": "bachhrawan-swad.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:441423564810:android:6aca14a5c6c7c0ea5a8ff3",
+        "android_client_info": {
+          "package_name": "com.bachhrawanswad.in"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "441423564810-nl811vbcbddedh8qo8njr49pek08d5bo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDd32RFiLDNyKw-0BPm5vWgGC-j3qvEcVM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "441423564810-nl811vbcbddedh8qo8njr49pek08d5bo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
