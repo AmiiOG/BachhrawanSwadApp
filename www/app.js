@@ -262,7 +262,17 @@ function parseCSV(text) {
 }
 
 // ---------- Navigation & Bottom Sheet ----------
-window.switchTab = function(tab) {
+let currentTab = 'home';
+let navHistory = ['home'];
+
+window.switchTab = function(tab, recordHistory = true) {
+  if (recordHistory && tab !== currentTab) {
+    if (navHistory[navHistory.length - 1] !== tab) {
+      navHistory.push(tab);
+      if (navHistory.length > 20) navHistory.shift();
+    }
+  }
+  currentTab = tab;
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.dock-item').forEach(b => b.classList.remove('active'));
   const pane = document.getElementById('tab-' + tab);
@@ -1089,6 +1099,34 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 // ---------- Boot ----------
+let lastBackPress = 0;
+
+function handleAndroidBack() {
+  const sheet = document.getElementById('sheetBackdrop');
+  if (sheet && sheet.classList.contains('open')) {
+    window.closeSheet();
+    return;
+  }
+  if (navHistory.length > 1) {
+    navHistory.pop();
+    const prev = navHistory[navHistory.length - 1] || 'home';
+    window.switchTab(prev, false);
+    return;
+  }
+  if (currentTab !== 'home') {
+    navHistory = ['home'];
+    window.switchTab('home', false);
+    return;
+  }
+  const now = Date.now();
+  if (now - lastBackPress < 2000) {
+    window.Capacitor?.Plugins?.App?.exitApp?.();
+  } else {
+    lastBackPress = now;
+    showToast(lang === 'hi' ? 'ऐप बंद करने के लिए फिर से Back दबाएँ' : 'Press Back again to exit');
+  }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => document.getElementById('splashScreen')?.classList.add('hide'), 900);
   renderShayari();
@@ -1097,4 +1135,8 @@ window.addEventListener('DOMContentLoaded', () => {
   loadShopTimings();
   loadWeather();
   setInterval(() => window.refreshMenus(true), 60000);
+
+  if (window.Capacitor?.Plugins?.App?.addListener) {
+    window.Capacitor.Plugins.App.addListener('backButton', handleAndroidBack);
+  }
 });
