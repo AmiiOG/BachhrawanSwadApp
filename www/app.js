@@ -8,8 +8,10 @@ import {
 import { auth, db } from './firebase-config.js';
 import {
   onAuthStateChanged,
-  GoogleAuthProvider,
-  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
+  sendPasswordResetEmail,
   signOut
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import {
@@ -19,7 +21,9 @@ import {
   orderBy,
   getDocs,
   doc,
-  getDoc
+  getDoc,
+  setDoc,
+  serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
 // ---------- Utilities ----------
@@ -242,25 +246,25 @@ window.openWeatherSheet = function() {
   for (let i = 0; i < (daily.time || []).length; i++) {
     const [dIco] = wmoToInfo(daily.weather_code[i]);
     daysHtml += `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,200,100,0.12);">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #ebdccb;">
         <span>${esc(daily.time[i])}</span>
         <span style="font-size:20px;">${dIco}</span>
-        <span style="font-weight:700;color:#ffd57e;">${Math.round(daily.temperature_2m_min[i])}° / ${Math.round(daily.temperature_2m_max[i])}°C</span>
+        <span style="font-weight:700;color:#d35400;">${Math.round(daily.temperature_2m_min[i])}° / ${Math.round(daily.temperature_2m_max[i])}°C</span>
       </div>`;
   }
   window.openSheet(`
     <div style="text-align:center;margin-bottom:14px;">
       <div style="font-size:48px;">${ico}</div>
-      <div class="display-font" style="font-size:26px;color:#ffd57e;">बछरावाँ लाइव मौसम</div>
-      <div style="font-size:36px;font-weight:800;">${Math.round(cur.temperature_2m)}°C</div>
-      <div style="font-size:13px;color:#bae6fd;">${desc} • महसूस: ${Math.round(cur.apparent_temperature)}°C</div>
-      <div style="display:flex;justify-content:center;gap:16px;margin-top:10px;font-size:12px;color:#d6b89c;">
+      <div class="display-font" style="font-size:26px;color:#231812;font-weight:800;">बछरावाँ लाइव मौसम</div>
+      <div style="font-size:36px;font-weight:800;color:#d35400;">${Math.round(cur.temperature_2m)}°C</div>
+      <div style="font-size:13px;color:#0369a1;font-weight:600;">${desc} • महसूस: ${Math.round(cur.apparent_temperature)}°C</div>
+      <div style="display:flex;justify-content:center;gap:16px;margin-top:10px;font-size:12px;color:#6e5e54;">
         <span>💧 नमी: ${cur.relative_humidity_2m}%</span>
         <span>💨 हवा: ${cur.wind_speed_10m} km/h</span>
       </div>
     </div>
     <div class="card-3d" style="margin-bottom:0;">
-      <div style="font-weight:800;color:#ffd57e;margin-bottom:6px;">आगामी 5 दिन</div>
+      <div style="font-weight:800;color:#d35400;margin-bottom:6px;">आगामी 5 दिन</div>
       ${daysHtml}
     </div>
   `);
@@ -293,14 +297,14 @@ function renderBaatein() {
   if (!row) return;
   row.innerHTML = `
     <div class="card-3d h-card">
-      <div style="font-size:11px;color:#fcd34d;font-weight:700;">📢 बछरावाँ की बातें</div>
-      <div class="display-font" style="font-size:18px;margin:4px 0;color:#fff7eb;">जल्द नई बातें आएंगी</div>
-      <div style="font-size:12px;color:#d6b89c;line-height:1.45;">बछरावाँ के मेले, स्थानीय आयोजन और त्योहारों की ताज़ा जानकारी यहीं दिखेगी।</div>
+      <div style="font-size:11px;color:#d35400;font-weight:700;">📢 बछरावाँ की बातें</div>
+      <div class="display-font" style="font-size:18px;margin:4px 0;color:#231812;">जल्द नई बातें आएंगी</div>
+      <div style="font-size:12px;color:#6e5e54;line-height:1.45;">बछरावाँ के मेले, स्थानीय आयोजन और त्योहारों की ताज़ा जानकारी यहीं दिखेगी।</div>
     </div>
     <div class="card-3d h-card">
-      <div style="font-size:11px;color:#fcd34d;font-weight:700;">☕ सुबह की खासियत</div>
-      <div class="display-font" style="font-size:18px;margin:4px 0;color:#fff7eb;">सुबह 8 से 1 — गेंद पकौड़ा</div>
-      <div style="font-size:12px;color:#d6b89c;line-height:1.45;">लालगंज रोड, बछरावाँ में हर सुबह ताज़ा कुल्हड़ चाय के साथ गरमा-गरम गेंद पकौड़ा।</div>
+      <div style="font-size:11px;color:#27ae60;font-weight:700;">☕ सुबह की खासियत</div>
+      <div class="display-font" style="font-size:18px;margin:4px 0;color:#231812;">सुबह 8 से 1 — गेंद पकौड़ा</div>
+      <div style="font-size:12px;color:#6e5e54;line-height:1.45;">लालगंज रोड, बछरावाँ में हर सुबह ताज़ा कुल्हड़ चाय के साथ गरमा-गरम गेंद पकौड़ा।</div>
     </div>
   `;
 }
@@ -324,7 +328,7 @@ window.refreshMenus = async function(force) {
   }
   const container = document.getElementById('menuContainer');
   if (container && !liveMenuRows) {
-    container.innerHTML = '<div class="card-3d" style="text-align:center;color:#d6b89c;">Google Sheet से ताज़ा मेनू लोड हो रहा है...</div>';
+    container.innerHTML = '<div class="card-3d" style="text-align:center;color:#6e5e54;">Google Sheet से ताज़ा मेनू लोड हो रहा है...</div>';
   }
   try {
     const [r1, r2] = await Promise.all([
@@ -379,16 +383,16 @@ function renderMenuView() {
       return `
         <div class="card-3d">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <strong style="color:#ffd57e;font-size:15px;">${title}</strong>
-            <span style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.08);">${badge} (${list.length})</span>
+            <strong style="color:#d35400;font-size:15px;">${title}</strong>
+            <span style="font-size:11px;padding:3px 9px;border-radius:999px;background:#fbf7ee;border:1px solid #ebdccb;color:#6e5e54;font-weight:700;">${badge} (${list.length})</span>
           </div>
           ${list.map(i => `
-            <div style="padding:9px 0;border-top:1px solid rgba(255,200,100,0.1);display:flex;justify-content:space-between;gap:8px;">
+            <div style="padding:9px 0;border-top:1px solid #ebdccb;display:flex;justify-content:space-between;gap:8px;">
               <div>
-                <div style="font-weight:700;color:#fff7eb;">${esc(i.name)}</div>
-                ${i.note ? `<div style="font-size:11px;color:#d6b89c;">${esc(i.note)}</div>` : ''}
+                <div style="font-weight:700;color:#231812;">${esc(i.name)}</div>
+                ${i.note ? `<div style="font-size:11px;color:#6e5e54;">${esc(i.note)}</div>` : ''}
               </div>
-              <div style="font-size:11px;color:#fcd34d;white-space:nowrap;">${esc(i.time)}</div>
+              <div style="font-size:11px;color:#d35400;font-weight:700;white-space:nowrap;">${esc(i.time)}</div>
             </div>`).join('')}
         </div>`;
     };
@@ -406,10 +410,10 @@ function renderMenuView() {
     container.innerHTML = dailyMenuRows.map(r => `
       <div class="card-3d" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
-          <div style="font-weight:800;font-size:15px;color:#fff7eb;">${esc(r.item || r.name || 'स्पेशल आइटम')}</div>
-          <div style="font-size:12px;color:#d6b89c;">${esc(r.category || r.time || r.note || 'बछरावाँ स्पेशल')}</div>
+          <div style="font-weight:800;font-size:15px;color:#231812;">${esc(r.item || r.name || 'स्पेशल आइटम')}</div>
+          <div style="font-size:12px;color:#6e5e54;">${esc(r.category || r.time || r.note || 'बछरावाँ स्पेशल')}</div>
         </div>
-        <span class="live-pill" style="font-size:11px;">${esc(r.status || 'उपलब्ध')}</span>
+        <span class="live-pill live-pill-light" style="font-size:11px;">${esc(r.status || 'उपलब्ध')}</span>
       </div>`).join('');
   }
 }
@@ -481,9 +485,9 @@ window.renderShop = function() {
         </div>
         ${qty === 0
           ? `<button class="btn-3d btn-gold" style="width:100%;padding:8px;font-size:12px;" onclick="window.addToCart('${p.id}', 1)">+ बैग में जोड़ें</button>`
-          : `<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.45);border-radius:12px;padding:4px 8px;">
+          : `<div style="display:flex;align-items:center;justify-content:space-between;background:#fff3e6;border:1px solid #f5d0a9;border-radius:12px;padding:4px 8px;">
               <button class="chip-btn" style="padding:2px 9px;" onclick="window.addToCart('${p.id}', -1)">−</button>
-              <strong style="color:#ffd57e;">${qty}</strong>
+              <strong style="color:#d35400;">${qty}</strong>
               <button class="chip-btn" style="padding:2px 9px;" onclick="window.addToCart('${p.id}', 1)">+</button>
             </div>`
         }
@@ -501,17 +505,17 @@ window.openCartSheet = function() {
     return;
   }
   window.openSheet(`
-    <div class="display-font" style="font-size:22px;color:#ffd57e;margin-bottom:10px;">आपका ऑर्डर बैग 🛍️</div>
+    <div class="display-font" style="font-size:22px;color:#231812;font-weight:800;margin-bottom:10px;">आपका ऑर्डर बैग 🛍️</div>
     ${items.map(i => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,200,100,0.12);">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #ebdccb;">
         <span>${i.emoji} ${esc(i.name)}</span>
-        <strong style="color:#ffd57e;">× ${i.qty}</strong>
+        <strong style="color:#d35400;">× ${i.qty}</strong>
       </div>`).join('')}
     <div style="margin-top:12px;">
       <input id="ordName" class="app-input" placeholder="आपका नाम" />
       <input id="ordMode" class="app-input" placeholder="Pickup या Delivery (पता लिखें)" />
       <input id="ordTime" class="app-input" placeholder="किस समय चाहिए? (जैसे 5:30 PM)" />
-      <div style="font-size:11px;color:#d6b89c;margin-bottom:10px;">नोट: रेट और उपलब्धता टीम के कन्फ़र्म करने पर पक्की होगी।</div>
+      <div style="font-size:11px;color:#6e5e54;margin-bottom:10px;">नोट: रेट और उपलब्धता टीम के कन्फ़र्म करने पर पक्की होगी।</div>
       <button class="btn-3d btn-wa" style="width:100%;" onclick="window.sendWhatsAppOrder()">📲 WhatsApp पर ऑर्डर कन्फ़र्म करें</button>
     </div>
   `);
@@ -567,17 +571,17 @@ async function renderFun() {
     const q = QUIZ_QS[quizIdx];
     el.innerHTML = `
       <div class="card-3d">
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px;color:#fcd34d;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px;color:#d35400;font-weight:700;">
           <span>सवाल ${quizIdx + 1}/${QUIZ_QS.length}</span>
           <span>स्कोर: ${quizScore} 🏆</span>
         </div>
-        <div style="font-size:17px;font-weight:800;margin-bottom:14px;line-height:1.4;">${esc(q.q)}</div>
+        <div style="font-size:17px;font-weight:800;margin-bottom:14px;line-height:1.4;color:#231812;">${esc(q.q)}</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
           ${q.opts.map((o, i) => `<button class="btn-3d btn-ghost" style="justify-content:flex-start;" onclick="window.answerQuiz(${i})">${esc(o)}</button>`).join('')}
         </div>
       </div>`;
   } else {
-    el.innerHTML = '<div class="card-3d" style="text-align:center;color:#d6b89c;">बछरावाँ विश बोर्ड लोड हो रहा है...</div>';
+    el.innerHTML = '<div class="card-3d" style="text-align:center;color:#6e5e54;">बछरावाँ विश बोर्ड लोड हो रहा है...</div>';
     try {
       const res = await fetch(WISH_BOARD_SHEET_URL + '&t=' + Date.now());
       const rows = res.ok ? parseCSV(await res.text()) : [];
@@ -587,8 +591,8 @@ async function renderFun() {
       }
       el.innerHTML = rows.slice(0, 12).map(r => `
         <div class="card-3d">
-          <div style="font-weight:800;color:#ffd57e;">${esc(r.name || r.naam || 'बछरावाँवासी')}</div>
-          <div style="font-size:13px;color:#fff7eb;margin-top:4px;line-height:1.5;">${esc(r.wish || r.message || r.sandesh || '')}</div>
+          <div style="font-weight:800;color:#d35400;">${esc(r.name || r.naam || 'बछरावाँवासी')}</div>
+          <div style="font-size:13px;color:#231812;margin-top:4px;line-height:1.5;">${esc(r.wish || r.message || r.sandesh || '')}</div>
         </div>`).join('');
     } catch {
       el.innerHTML = '<div class="card-3d" style="text-align:center;">विश बोर्ड लोड नहीं हो सका।</div>';
@@ -596,18 +600,78 @@ async function renderFun() {
   }
 }
 
-// ---------- Account Tab (Firebase Auth + Orders + Chai Pass) ----------
+// ---------- Account Tab (In-App Firebase Auth + Orders + Chai Pass) ----------
 let currentUser = null;
 let userOrders = [];
 let ordersPage = 0;
+let authTabMode = 'login';
 
-window.signInGoogle = async function() {
+window.setAuthMode = function(mode) {
+  authTabMode = mode;
+  renderAccount();
+};
+
+window.handleEmailLogin = async function() {
+  const email = (document.getElementById('authEmail')?.value || '').trim();
+  const pass = document.getElementById('authPass')?.value || '';
+  if (!email || !pass) {
+    showToast('ईमेल और पासवर्ड दोनों भरें');
+    return;
+  }
   try {
-    const provider = new GoogleAuthProvider();
-    await signInWithPopup(auth, provider);
+    showToast('लॉगिन हो रहा है...');
+    await signInWithEmailAndPassword(auth, email, pass);
     showToast('लॉगिन सफल! स्वागत है ❤️');
   } catch (e) {
-    showToast('लॉगिन पूरा नहीं हुआ: ' + (e.message || 'त्रुटि'));
+    const code = e?.code || '';
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+      showToast('ईमेल या पासवर्ड गलत है');
+    } else {
+      showToast('लॉगिन त्रुटि: ' + (e.message || 'पुनः प्रयास करें'));
+    }
+  }
+};
+
+window.handleEmailRegister = async function() {
+  const name = (document.getElementById('regName')?.value || '').trim();
+  const email = (document.getElementById('authEmail')?.value || '').trim();
+  const pass = document.getElementById('authPass')?.value || '';
+  if (!name || !email || pass.length < 6) {
+    showToast('नाम, ईमेल और कम से कम 6 अक्षर का पासवर्ड भरें');
+    return;
+  }
+  try {
+    showToast('खाता बन रहा है...');
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    await updateProfile(cred.user, { displayName: name });
+    await setDoc(doc(db, 'users', cred.user.uid), {
+      name,
+      email,
+      chaiPoints: 0,
+      walletBalance: 0,
+      createdAt: serverTimestamp()
+    }, { merge: true });
+    showToast('खाता बन गया! स्वागत है ❤️');
+  } catch (e) {
+    if (e?.code === 'auth/email-already-in-use') {
+      showToast('यह ईमेल पहले से रजिस्टर्ड है, लॉगिन करें');
+    } else {
+      showToast('रजिस्टर त्रुटि: ' + (e.message || 'पुनः प्रयास करें'));
+    }
+  }
+};
+
+window.handleForgotPass = async function() {
+  const email = (document.getElementById('authEmail')?.value || '').trim();
+  if (!email) {
+    showToast('पहले अपना ईमेल ऊपर लिखें');
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showToast('पासवर्ड रीसेट लिंक ईमेल पर भेजा गया 📩');
+  } catch (e) {
+    showToast('लिंक भेजने में त्रुटि: ' + (e.message || ''));
   }
 };
 
@@ -636,11 +700,22 @@ function renderAccount() {
     if (walEl) walEl.textContent = '₹0';
     if (cntEl) cntEl.textContent = '0 ऑर्डर';
     authCard.innerHTML = `
-      <div class="display-font" style="font-size:20px;color:#ffd57e;margin-bottom:6px;">खाता लॉगिन करें</div>
-      <div style="font-size:12px;color:#d6b89c;margin-bottom:12px;">अपने ऑर्डर इतिहास और डिजिटल चाय पास को सिंक करने के लिए लॉगिन करें।</div>
-      <button class="btn-3d btn-gold" style="width:100%;" onclick="window.signInGoogle()">🔐 Google से लॉगिन करें</button>
+      <div class="segmented" style="margin-bottom:12px;">
+        <button class="seg-btn ${authTabMode === 'login' ? 'active' : ''}" onclick="window.setAuthMode('login')">लॉगिन करें</button>
+        <button class="seg-btn ${authTabMode === 'register' ? 'active' : ''}" onclick="window.setAuthMode('register')">नया खाता बनाएँ</button>
+      </div>
+      ${authTabMode === 'register' ? '<input id="regName" class="app-input" type="text" placeholder="आपका पूरा नाम" />' : ''}
+      <input id="authEmail" class="app-input" type="email" placeholder="ईमेल पता (name@example.com)" />
+      <input id="authPass" class="app-input" type="password" placeholder="पासवर्ड (कम से कम 6 अक्षर)" />
+      ${authTabMode === 'login'
+        ? `<button class="btn-3d btn-gold" style="width:100%;" onclick="window.handleEmailLogin()">🔐 ऐप में लॉगिन करें</button>
+           <div style="text-align:center;margin-top:10px;">
+             <button style="background:none;border:none;color:#d35400;font-size:12px;font-weight:700;cursor:pointer;" onclick="window.handleForgotPass()">पासवर्ड भूल गए?</button>
+           </div>`
+        : `<button class="btn-3d btn-gold" style="width:100%;" onclick="window.handleEmailRegister()">✨ नया खाता बनाएँ</button>`
+      }
     `;
-    ordersEl.innerHTML = '<div class="card-3d" style="text-align:center;color:#d6b89c;">ऑर्डर देखने के लिए कृपया लॉगिन करें।</div>';
+    ordersEl.innerHTML = '<div class="card-3d" style="text-align:center;color:#6e5e54;">ऑर्डर देखने के लिए कृपया ऊपर लॉगिन करें।</div>';
     return;
   }
 
@@ -648,10 +723,10 @@ function renderAccount() {
   authCard.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="${esc(currentUser.photoURL || 'logo.png')}" style="width:44px;height:44px;border-radius:999px;object-fit:cover;border:1.5px solid #ffd57e;" />
+        <img src="${esc(currentUser.photoURL || 'logo.png')}" style="width:44px;height:44px;border-radius:999px;object-fit:cover;border:1.5px solid #c59b27;" />
         <div>
-          <div style="font-weight:800;">${esc(currentUser.displayName || 'ग्राहक')}</div>
-          <div style="font-size:11px;color:#d6b89c;">${esc(currentUser.email || '')}</div>
+          <div style="font-weight:800;color:#231812;">${esc(currentUser.displayName || 'ग्राहक')}</div>
+          <div style="font-size:11px;color:#6e5e54;">${esc(currentUser.email || '')}</div>
         </div>
       </div>
       <button class="chip-btn" onclick="window.signOutUser()">लॉगआउट</button>
@@ -660,7 +735,7 @@ function renderAccount() {
 
   if (cntEl) cntEl.textContent = `${userOrders.length} ऑर्डर`;
   if (!userOrders.length) {
-    ordersEl.innerHTML = '<div class="card-3d" style="text-align:center;color:#d6b89c;">अभी तक कोई ऑर्डर नहीं मिला।</div>';
+    ordersEl.innerHTML = '<div class="card-3d" style="text-align:center;color:#6e5e54;">अभी तक कोई ऑर्डर नहीं मिला।</div>';
     return;
   }
 
@@ -672,11 +747,11 @@ function renderAccount() {
   ordersEl.innerHTML = slice.map(o => `
     <div class="card-3d">
       <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-        <strong style="color:#ffd57e;">ऑर्डर #${esc(o.id.slice(0, 6))}</strong>
-        <span class="live-pill" style="font-size:10px;">${esc(o.status || 'Confirmed')}</span>
+        <strong style="color:#d35400;">ऑर्डर #${esc(o.id.slice(0, 6))}</strong>
+        <span class="live-pill live-pill-light" style="font-size:10px;">${esc(o.status || 'Confirmed')}</span>
       </div>
-      <div style="font-size:13px;color:#fff7eb;">${esc(o.itemSummary || o.itemsText || 'Bachhrawan Swad ऑर्डर')}</div>
-      <div style="font-size:11px;color:#d6b89c;margin-top:4px;">${esc(o.dateText || '')}</div>
+      <div style="font-size:13px;color:#231812;">${esc(o.itemSummary || o.itemsText || 'Bachhrawan Swad ऑर्डर')}</div>
+      <div style="font-size:11px;color:#6e5e54;margin-top:4px;">${esc(o.dateText || '')}</div>
     </div>`).join('') + (totalPages > 1 ? `
     <div class="btn-row" style="margin-top:8px;">
       <button class="btn-3d btn-ghost" ${ordersPage === 0 ? 'disabled style="opacity:0.4;"' : ''} onclick="window.setOrdersPage(${ordersPage - 1})">◀ पिछला</button>
@@ -686,8 +761,8 @@ function renderAccount() {
 
 window.openTrackSheet = function() {
   window.openSheet(`
-    <div class="display-font" style="font-size:22px;color:#ffd57e;margin-bottom:8px;">ऑर्डर ट्रैक करें 📦</div>
-    <div style="font-size:12px;color:#d6b89c;margin-bottom:10px;">अपना ऑर्डर ID डालें या खाता टैब में लॉगिन करके सभी ऑर्डर देखें।</div>
+    <div class="display-font" style="font-size:22px;color:#231812;font-weight:800;margin-bottom:8px;">ऑर्डर ट्रैक करें 📦</div>
+    <div style="font-size:12px;color:#6e5e54;margin-bottom:10px;">अपना ऑर्डर ID डालें या खाता टैब में लॉगिन करके सभी ऑर्डर देखें।</div>
     <input id="trackIdInp" class="app-input" placeholder="ऑर्डर ID दर्ज करें..." />
     <button class="btn-3d btn-gold" style="width:100%;" onclick="window.switchTab('account');window.closeSheet();">मेरे ऑर्डर्स देखें</button>
   `);
