@@ -871,9 +871,23 @@ window.setAuthMode = function(mode) {
 window.handleGoogleLogin = async function() {
   const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   if (isNative) {
-    showToast(lang === 'hi'
-      ? 'APK में Google लॉगिन के लिए SHA-1 ज़रूरी है — अभी ईमेल व पासवर्ड से लॉगिन करें!'
-      : 'Native Google login needs SHA-1 in Firebase Console — please use Email & Password above!');
+    window.openSheet(`
+      <div class="display-font" style="font-size:21px;color:#231812;font-weight:800;margin-bottom:8px;">
+        ${lang === 'hi' ? 'Google लॉगिन सूचना 🔐' : 'Google Login Info 🔐'}
+      </div>
+      <div style="font-size:13px;color:#231812;line-height:1.55;margin-bottom:12px;">
+        ${lang === 'hi'
+          ? 'Android APK में Google लॉगिन चालू करने के लिए Firebase Console में Android ऐप और SHA-1 जोड़ना ज़रूरी है।<br/><br/><b>अभी तुरंत लॉगिन करने के लिए:</b> नीचे बटन दबाकर ईमेल और पासवर्ड से लॉगिन करें या नया खाता बनाएँ!'
+          : 'Native Google Sign-In in an Android APK requires adding the Android app + SHA-1 in Firebase Console.<br/><br/><b>To login right now:</b> Use Email & Password Login or Create Account (works instantly inside the app)!'}
+      </div>
+      <div style="background:#fbf7ee;border:1px solid #ebdccb;border-radius:12px;padding:10px;font-size:11px;color:#6e5e54;word-break:break-all;margin-bottom:12px;">
+        <strong>Package:</strong> com.bachhrawanswad.app<br/>
+        <strong>SHA-1:</strong> 0F:B2:18:AA:12:F7:49:7B:58:DC:AB:96:61:E9:BA:4C:49:19:42:5C
+      </div>
+      <button class="btn-3d btn-gold" style="width:100%;" onclick="window.closeSheet();document.getElementById('authEmail')?.focus();">
+        ${lang === 'hi' ? 'ईमेल व पासवर्ड से लॉगिन करें' : 'Use Email & Password Login'}
+      </button>
+    `);
     return;
   }
   try {
