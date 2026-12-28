@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#120904" />
+  <title>Bachhrawan Swad</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Rozha+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <!-- Native 3D Splash Screen -->
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-logo-ring">
+      <img src="logo.png" alt="Bachhrawan Swad" />
+    </div>
+    <div class="display-font" style="font-size:30px;color:#ffd57e;">Bachhrawan Swad</div>
+    <div style="font-size:14px;color:#fde8c8;font-weight:700;">जायका-ए-बछरावाँ • स्वाद ऐसा जो दिल में बस जाए...</div>
+    <div class="splash-loader"></div>
+  </div>
+
+  <div id="appToast" class="app-toast"></div>
+
+  <div class="app-shell">
+    <!-- Native App Top Bar -->
+    <header class="app-topbar">
+      <div class="topbar-brand">
+        <img src="logo.png" alt="Logo" class="topbar-logo" />
+        <div>
+          <div class="topbar-title display-font">Bachhrawan Swad</div>
+          <div class="topbar-status">
+            <span id="topStatusDot" class="status-dot"></span>
+            <span id="topStatusText">जाँच हो रही है...</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="chip-btn" onclick="window.switchTab('menu')">
+          <span>🔥</span><span>आज क्या मिलेगा?</span>
+        </button>
+        <button id="topAvatarBtn" class="avatar-btn" onclick="window.switchTab('account')" title="खाता">
+          <span id="topAvatarFallback">👤</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable App Viewport -->
+    <main id="appViews" class="app-views">
+      <!-- TAB 1: HOME -->
+      <section id="tab-home" class="tab-pane active">
+        <!-- 3D Live Shop Status & Animated Countdown -->
+        <div class="card-3d status-hero">
+          <div class="status-top-row">
+            <div id="heroLivePill" class="live-pill">
+              <span>●</span><span id="heroOpenLabel">दुकान खुली है</span>
+            </div>
+            <div id="istClockBadge" class="ist-clock">--:--:-- IST</div>
+          </div>
+          <div id="heroDateDay" style="font-size:12px;color:#d6b89c;margin-bottom:4px;">लोड हो रहा है...</div>
+          <div id="heroHeadline" class="display-font" style="font-size:23px;color:#fff7eb;line-height:1.25;">
+            सुबह 5:00 से रात 8:30 तक सेवा
+          </div>
+          <div id="heroSubNote" style="font-size:12px;color:#fcd34d;margin-top:4px;">
+            गेंद पकौड़ा: सुबह 8:00 – दोपहर 1:00 | फ़ास्ट फ़ूड: दोपहर 2:00 से
+          </div>
+          <div class="timer-grid">
+            <div class="timer-box">
+              <div class="label">दुकान समय</div>
+              <div id="tShopRange" class="val">5:00–20:30</div>
+            </div>
+            <div class="timer-box">
+              <div class="label">गेंद पकौड़ा</div>
+              <div id="tPakodaStatus" class="val">8:00–13:00</div>
+            </div>
+            <div class="timer-box">
+              <div id="tCountdownLabel" class="label">अगला बदलाव</div>
+              <div id="tCountdownVal" class="val">--:--:--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Glassmorphic Live Weather Strip -->
+        <div class="card-3d weather-strip tappable" onclick="window.openWeatherSheet()">
+          <div class="weather-left">
+            <div id="wIcon" class="weather-icon-3d">🌤️</div>
+            <div>
+              <div id="wTemp" class="weather-temp">--°C</div>
+              <div id="wDesc" class="weather-desc">बछरावाँ मौसम लोड हो रहा है...</div>
+            </div>
+          </div>
+          <div class="weather-cta">पूरा मौसम ›</div>
+        </div>
+
+        <!-- Quick Actions 3D Grid -->
+        <div class="section-head">
+          <h2 class="display-font">त्वरित सेवाएँ</h2>
+          <span>1 टैप में खोलें</span>
+        </div>
+        <div class="quick-grid">
+          <div class="quick-tile" onclick="window.switchTab('menu')">
+            <div class="quick-icon">🍽️</div>
+            <div class="quick-label">लाइव मेनू</div>
+          </div>
+          <div class="quick-tile" onclick="window.switchTab('shop')">
+            <div class="quick-icon">🛍️</div>
+            <div class="quick-label">ऑर्डर / शॉप</div>
+          </div>
+          <div class="quick-tile" onclick="window.switchTab('account')">
+            <div class="quick-icon">🎫</div>
+            <div class="quick-label">डिजिटल चाय पास</div>
+          </div>
+          <div class="quick-tile" onclick="window.openQuizTab()">
+            <div class="quick-icon">🧠</div>
+            <div class="quick-label">चाय टाइम क्विज़</div>
+          </div>
+          <div class="quick-tile" onclick="window.openWishTab()">
+            <div class="quick-icon">💌</div>
+            <div class="quick-label">बछरावाँ विश बोर्ड</div>
+          </div>
+          <div class="quick-tile" onclick="window.openTrackSheet()">
+            <div class="quick-icon">📦</div>
+            <div class="quick-label">ऑर्डर ट्रैक</div>
+          </div>
+        </div>
+
+        <!-- 3D Kulhad + Daily Shayari Card -->
+        <div class="card-3d kulhad-card">
+          <div class="kulhad-top">
+            <div class="kulhad-svg-wrap">
+              <svg width="64" height="74" viewBox="0 0 64 74" fill="none">
+                <path class="steam" d="M24 18C22 13 26 9 24 4" stroke="#FDE68A" stroke-width="2.4" stroke-linecap="round"/>
+                <path class="steam steam-2" d="M35 16C33 11 38 7 35 2" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round"/>
+                <path class="steam" d="M44 19C42 14 46 10 44 5" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="32" cy="27" rx="19" ry="5.5" fill="#78350F" stroke="#F59E0B" stroke-width="1.5"/>
+                <ellipse cx="32" cy="27" rx="15" ry="3.5" fill="#D97706"/>
+                <path d="M13 27L19 63C19.5 66.5 25 69 32 69C39 69 44.5 66.5 45 63L51 27" fill="url(#kulhadGrad)" stroke="#B45309" stroke-width="1.5"/>
+                <defs>
+                  <linearGradient id="kulhadGrad" x1="13" y1="27" x2="51" y2="69" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#D97706"/>
+                    <stop offset="1" stop-color="#7C2D12"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div>
+              <div class="display-font" style="font-size:21px;color:#ffd57e;">आज की कुल्हड़ शायरी</div>
+              <div style="font-size:12px;color:#d6b89c;">“स्वाद ऐसा जो दिल में बस जाए...”</div>
+            </div>
+          </div>
+          <div id="shayariText" class="shayari-box">लोड हो रही है...</div>
+          <div class="btn-row">
+            <button class="btn-3d btn-ghost" onclick="window.nextShayari()">✨ अगली शायरी</button>
+            <button class="btn-3d btn-wa" onclick="window.shareShayari()">📲 WhatsApp शेयर</button>
+          </div>
+        </div>
+
+        <!-- Bachhrawan Ki Baatein -->
+        <div class="section-head">
+          <h2 class="display-font">बछरावाँ की बातें</h2>
+          <span>लोकल अपडेट्स</span>
+        </div>
+        <div id="baateinRow" class="h-scroll">
+          <div class="card-3d h-card">
+            <div style="font-size:13px;color:#d6b89c;">अपडेट्स लोड हो रहे हैं...</div>
+          </div>
+        </div>
+
+        <!-- Brand Info Footer Card (Native Style) -->
+        <div class="card-3d" style="margin-top:14px;text-align:center;">
+          <div class="display-font" style="font-size:18px;color:#ffd57e;">जहाँ हर कौर में अपनापन है ❤️</div>
+          <div style="font-size:12px;color:#d6b89c;margin-top:4px;">लालगंज रोड, बछरावाँ, रायबरेली, उत्तर प्रदेश</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MENU (Live Menu + Daily Special) -->
+      <section id="tab-menu" class="tab-pane">
+        <div class="segmented">
+          <button id="segLiveMenu" class="seg-btn active" onclick="window.setMenuMode('live')">अभी क्या मिलेगा? (Live)</button>
+          <button id="segDailyMenu" class="seg-btn" onclick="window.setMenuMode('daily')">डेली स्पेशल मेनू</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:#d6b89c;">
+          <span id="menuLastSync">आख़िरी बार देखा: --:--</span>
+          <button class="chip-btn" style="padding:5px 10px;" onclick="window.refreshMenus(true)">↻ रिफ्रेश</button>
+        </div>
+
+        <div id="menuContainer"></div>
+      </section>
+
+      <!-- TAB 3: SHOP -->
+      <section id="tab-shop" class="tab-pane">
+        <input id="shopSearchInput" type="search" class="app-input" placeholder="🔍 समोसा, चाय, लड्डू, मोमोज़ खोजें..." oninput="window.renderShop()" />
+        <div id="shopCats" class="chips-row"></div>
+        <div id="shopGrid" class="shop-grid"></div>
+      </section>
+
+      <!-- TAB 4: FUN (Quiz & Wish Board) -->
+      <section id="tab-fun" class="tab-pane">
+        <div class="segmented">
+          <button id="segQuiz" class="seg-btn active" onclick="window.setFunMode('quiz')">🧠 चाय टाइम क्विज़</button>
+          <button id="segWishes" class="seg-btn" onclick="window.setFunMode('wishes')">💌 बछरावाँ विश बोर्ड</button>
+        </div>
+        <div id="funContainer"></div>
+      </section>
+
+      <!-- TAB 5: ACCOUNT (Chai Pass, Orders, Auth) -->
+      <section id="tab-account" class="tab-pane">
+        <!-- 3D Digital Chai Pass -->
+        <div class="chai-pass-3d">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div>
+              <div style="font-size:11px;letter-spacing:1px;color:#fcd34d;font-weight:700;">DIGITAL CHAI PASS</div>
+              <div id="passHolderName" class="display-font" style="font-size:22px;color:#fff;">मेहमान ग्राहक</div>
+            </div>
+            <img src="logo.png" alt="Logo" style="width:42px;height:42px;object-fit:contain;" />
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+            <div>
+              <div style="font-size:11px;color:#d6b89c;">चाय स्टैम्प्स / पॉइंट्स</div>
+              <div id="passPoints" style="font-size:24px;font-weight:800;color:#ffd57e;">0 ☕</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;color:#d6b89c;">वॉलेट बैलेंस</div>
+              <div id="passWallet" style="font-size:18px;font-weight:800;color:#86efac;">₹0</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="authCard" class="card-3d"></div>
+
+        <div class="section-head">
+          <h2 class="display-font">मेरे ऑर्डर्स</h2>
+          <span id="ordersCountLbl">0 ऑर्डर</span>
+        </div>
+        <div id="ordersContainer"></div>
+      </section>
+    </main>
+
+    <!-- Floating Bag Bar (only when cart > 0) -->
+    <div id="floatingBagBar" class="floating-bag-bar" onclick="window.openCartSheet()">
+      <span id="bagSummaryText">🛍️ 0 आइटम</span>
+      <span>बैग देखें ›</span>
+    </div>
+
+    <!-- Native 5-Tab Bottom Dock -->
+    <nav class="bottom-dock">
+      <button class="dock-item active" data-tab="home" onclick="window.switchTab('home')">
+        <span class="ico">🏠</span>
+        <span class="lbl">होम</span>
+      </button>
+      <button class="dock-item" data-tab="menu" onclick="window.switchTab('menu')">
+        <span class="ico">📋</span>
+        <span class="lbl">मेनू</span>
+      </button>
+      <button class="dock-item" data-tab="shop" onclick="window.switchTab('shop')">
+        <span class="ico">🛍️</span>
+        <span class="lbl">दुकान</span>
+        <span id="bagDockBadge" class="dock-badge">0</span>
+      </button>
+      <button class="dock-item" data-tab="fun" onclick="window.switchTab('fun')">
+        <span class="ico">✨</span>
+        <span class="lbl">मस्ती</span>
+      </button>
+      <button class="dock-item" data-tab="account" onclick="window.switchTab('account')">
+        <span class="ico">👤</span>
+        <span class="lbl">खाता</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Native Bottom Sheet Modal -->
+  <div id="sheetBackdrop" class="sheet-backdrop" onclick="if(event.target===this) window.closeSheet()">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div id="sheetContent"></div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

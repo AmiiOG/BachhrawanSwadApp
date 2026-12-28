@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | Bachhrawan Swad</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&family=Rozha+One&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+
+    <style>
+        :root {
+            --brand-green: #2e7d32;
+            --brand-orange: #e67e22;
+            --bg-cream: #fcf8ed;
+            --white: #ffffff;
+            --border: #eee;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif; background: var(--bg-cream); color: #333; overflow-x: hidden; }
+
+        /* DASHBOARD LAYOUT */
+        .dash-wrapper { display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .dash-sidebar { 
+            flex: 0 0 280px; background: var(--white); 
+            padding: 40px 20px; border-right: 1px solid var(--border); 
+            transition: 0.3s;
+        }
+        .user-profile-header { text-align: center; margin-bottom: 35px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+        
+        .pic-box { 
+            width: 100px; height: 100px; margin: 0 auto 15px; position: relative; 
+            border-radius: 50%; border: 3px solid var(--brand-green); padding: 3px;
+        }
+        .pic-box img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .edit-pic { 
+            position: absolute; bottom: 0; right: 0; background: var(--brand-orange); 
+            color: white; width: 30px; height: 30px; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid white; font-size: 12px;
+        }
+
+        .nav-item { 
+            padding: 14px 18px; border-radius: 12px; cursor: pointer; font-weight: 500; color: #555; 
+            display: flex; align-items: center; gap: 15px; transition: 0.3s; margin-bottom: 8px;
+        }
+        .nav-item i { width: 20px; font-size: 18px; }
+        .nav-item:hover, .nav-item.active { background: #f0f7f0; color: var(--brand-green); }
+
+        /* CONTENT AREA */
+        .dash-content { flex: 1; padding: 50px; background: var(--white); }
+        .tab-panel { display: none; max-width: 800px; animation: fadeInUp 0.4s ease; }
+        .tab-panel.active { display: block; }
+
+        /* WALLET CARD */
+        .wallet-card { 
+            background: linear-gradient(135deg, #1a1a1a 0%, #333 100%); 
+            border-radius: 25px; padding: 35px; color: white; margin-bottom: 30px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        .bal-amt { font-size: 42px; font-weight: 800; color: #f39c12; margin: 10px 0; }
+
+        /* LIST CARDS */
+        .item-row { 
+            background: var(--white); border: 1px solid var(--border); 
+            padding: 18px; border-radius: 15px; margin-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-left: 5px solid #ddd;
+        }
+        .status-badge { padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .st-paid { background: #e8f5e9; color: #2e7d32; }
+        .st-pending { background: #fff3e0; color: #e67e22; }
+
+        /* CHAI PASS (7-STAMP CARD) */
+        .chai-pass-card {
+            background: linear-gradient(135deg, #fffdf8 0%, #f8ebd5 100%);
+            border: 1.5px solid #ebdccb;
+            border-radius: 24px;
+            padding: 28px 24px;
+            box-shadow: 0 12px 30px rgba(43, 33, 24, 0.08);
+            margin-bottom: 24px;
+        }
+        .chai-pass-head {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+            margin-bottom: 18px;
+        }
+        .chai-pass-badge {
+            background: #eafaf1; color: #1e8449; border: 1px solid #bce8ce;
+            padding: 5px 12px; border-radius: 50px; font-size: 12px; font-weight: 700;
+        }
+        .chai-stamps-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin: 18px 0;
+        }
+        .chai-stamp {
+            aspect-ratio: 1; border-radius: 50%; border: 2px dashed #d7c3aa;
+            background: #ffffff; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+            color: #b59a7b; transition: 0.3s;
+        }
+        .chai-stamp.filled {
+            border: 2px solid #d35400; background: linear-gradient(135deg, #d35400, #e67e22);
+            color: #ffffff; box-shadow: 0 6px 14px rgba(211, 84, 0, 0.25);
+        }
+        .chai-stamp i { font-size: 18px; margin-bottom: 2px; }
+        @media (max-width: 600px) {
+            .chai-stamps-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        }
+
+        /* AMAZON / FLIPKART STYLE ORDER HISTORY */
+        .orders-toolbar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+        }
+        .orders-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+        .ord-filter-btn {
+            padding: 7px 14px; border-radius: 50px; font-size: 12px; font-weight: 600;
+            background: #fcf8ed; border: 1px solid #ebdccb; color: #555; cursor: pointer; transition: 0.2s;
+        }
+        .ord-filter-btn.active {
+            background: var(--brand-orange); color: #fff; border-color: var(--brand-orange);
+        }
+        .orders-count { font-size: 12.5px; color: #777; font-weight: 600; }
+
+        .order-card {
+            background: #fff; border: 1.5px solid #ebdccb; border-radius: 18px;
+            overflow: hidden; margin-bottom: 18px; box-shadow: 0 6px 18px rgba(43,33,24,0.05);
+        }
+        .order-card-head {
+            background: #fcf8ed; padding: 14px 18px; border-bottom: 1px solid #ebdccb;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+        }
+        .order-meta-group { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; }
+        .order-meta-item small { display: block; font-size: 10.5px; color: #888; text-transform: uppercase; font-weight: 700; }
+        .order-meta-item strong { font-size: 13.5px; color: #231812; }
+
+        .ord-status-pill {
+            padding: 5px 12px; border-radius: 50px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+        }
+        .ord-st-processing { background: #fff3e0; color: #d35400; border: 1px solid #f5cba7; }
+        .ord-st-shipped { background: #e8f4fd; color: #1976d2; border: 1px solid #bbdefb; }
+        .ord-st-out { background: #f3e5f5; color: #7b1fa2; border: 1px solid #e1bee7; }
+        .ord-st-delivered { background: #e8f5e9; color: #2e7d32; border: 1px solid #bce8ce; }
+
+        .order-progress {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+            padding: 10px 18px; background: #fffdf9; border-bottom: 1px dashed #ebdccb;
+            font-size: 11px; color: #999; text-align: center;
+        }
+        .ord-step { padding: 4px 6px; border-radius: 8px; font-weight: 600; }
+        .ord-step.done { background: #eafaf1; color: #1e8449; font-weight: 700; }
+
+        .order-items-list { padding: 12px 18px; display: flex; flex-direction: column; gap: 10px; }
+        .order-item-link {
+            display: flex; align-items: center; gap: 14px; padding: 10px 12px;
+            border-radius: 14px; background: #fcf8ed; border: 1px solid #ebdccb;
+            text-decoration: none; color: inherit; transition: 0.2s;
+        }
+        .order-item-link:hover {
+            border-color: var(--brand-orange); background: #fff; transform: translateX(2px);
+        }
+        .order-item-img {
+            width: 58px; height: 58px; border-radius: 12px; object-fit: cover;
+            background: #eee; flex-shrink: 0; border: 1px solid #ebdccb;
+        }
+        .order-item-info { flex: 1; min-width: 0; }
+        .order-item-name { font-size: 14.5px; font-weight: 700; color: #231812; }
+        .order-item-sub { font-size: 12px; color: #6e5e54; margin-top: 2px; }
+        .order-item-view { font-size: 11.5px; font-weight: 700; color: var(--brand-orange); margin-top: 2px; display: inline-block; }
+        .order-item-price { text-align: right; font-weight: 800; font-size: 14.5px; color: #231812; white-space: nowrap; }
+
+        .order-card-foot {
+            padding: 12px 18px; background: #fffaf2; border-top: 1px solid #ebdccb;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+        }
+        .order-foot-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-ord-track {
+            padding: 7px 14px; border-radius: 50px; font-size: 12px; font-weight: 700;
+            background: #fff; border: 1.5px solid #dfd3c3; color: #231812; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-ord-track:hover { border-color: var(--brand-orange); color: var(--brand-orange); }
+        .btn-ord-rebuy {
+            padding: 7px 15px; border-radius: 50px; font-size: 12px; font-weight: 700;
+            background: var(--brand-green); color: #fff; border: none; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-ord-rebuy:hover { background: #1e8449; }
+
+        .orders-pagination {
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+            margin-top: 22px; flex-wrap: wrap;
+        }
+        .ord-page-btn {
+            padding: 9px 16px; border-radius: 50px; background: #fff;
+            border: 1.5px solid #ebdccb; color: #231812; font-size: 12.5px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .ord-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .ord-page-btn:hover:not(:disabled) { border-color: var(--brand-orange); color: var(--brand-orange); }
+        .ord-page-info { font-size: 12.5px; font-weight: 700; color: #6e5e54; padding: 0 6px; }
+
+        @media (max-width: 600px) {
+            .order-meta-group { gap: 12px; }
+            .order-progress { font-size: 10px; padding: 8px 10px; }
+            .order-item-link { gap: 10px; padding: 9px; }
+            .order-item-img { width: 48px; height: 48px; }
+        }
+
+        /* MOBILE SIDEBAR OVERLAY & CONTROLS (MATCHING HOMEPAGE) */
+        .dash-hamburger-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: #231812;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .dash-hamburger-btn:hover {
+            background: rgba(0,0,0,0.04);
+            color: var(--brand-orange);
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 12, 8, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 99998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar-mobile-head {
+            display: none;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sidebar-close {
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: #231812;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+        .sidebar-close:hover {
+            background: #f5ebe0;
+            color: var(--brand-orange);
+        }
+        .mobile-home-item { display: none; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .dash-hamburger-btn { display: flex; }
+            .back-home-link { display: none; }
+            .sidebar-mobile-head { display: flex; }
+            .mobile-home-item { display: flex; }
+            .dash-sidebar {
+                position: fixed;
+                left: -320px;
+                top: 0;
+                z-index: 99999;
+                height: 100%;
+                width: 300px;
+                max-width: 85vw;
+                padding: 20px;
+                box-shadow: 10px 0 35px rgba(0, 0, 0, 0.15);
+                overflow-y: auto;
+                transition: left 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+            }
+            .dash-sidebar.open { left: 0; }
+            .dash-content { padding: 25px 20px; }
+        }
+
+        /* Dashboard Top Header & Footer Alignment */
+.dash-top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    background: #ffffff;
+    border-bottom: 1px solid #ebdccb;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+}
+
+.back-home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #d35400;
+    background: #fbf7ee;
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 1px solid #ebdccb;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.back-home-link:hover {
+    background: #d35400;
+    color: #ffffff;
+}
+
+/* Dashboard container ko header ke niche shift karo taaki dabe na */
+.dash-wrapper, .dash-container {
+    margin-top: 70px !important;
+    min-height: calc(100vh - 150px) !important;
+}
+
+/* Dashboard Bottom Footer */
+.dash-site-footer {
+    background: #231812;
+    color: #ffffff;
+    text-align: center;
+    padding: 30px 20px;
+    font-size: 12px;
+    border-top: 3px solid #c59b27;
+}
+    </style>
+</head>
+<body>
+
+    <!-- DASHBOARD TOP HEADER WITH BACK BUTTON & MOBILE MENU -->
+<header class="dash-top-bar">
+    <div style="display:flex; align-items:center; gap:10px;">
+        <button class="dash-hamburger-btn" type="button" onclick="toggleSide()" aria-label="Open Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="back-home-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to Home
+        </a>
+    </div>
+    <div style="font-family:'Cinzel', 'Rozha One', serif; font-weight:900; font-size:18px; color:#231812;">
+        BACHHRAWAN SWAD
+    </div>
+    <a href="cart.html" style="font-size:18px; color:#231812; text-decoration:none;" aria-label="Cart">
+        <i class="fa-solid fa-bag-shopping"></i>
+    </a>
+</header>
+
+    <!-- OFF-CANVAS OVERLAY (MOBILE) -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSide(false)"></div>
+
+    <div class="dash-wrapper">
+        <!-- Sidebar -->
+        <nav class="dash-sidebar" id="sidebar">
+            <div class="sidebar-mobile-head">
+                <div style="font-family:'Cinzel', 'Rozha One', serif; font-weight:900; color:var(--brand-orange); font-size:17px;">
+                    BACHHRAWAN SWAD
+                </div>
+                <button class="sidebar-close" type="button" onclick="toggleSide(false)" aria-label="Close Menu">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="user-profile-header">
+                <div class="pic-box">
+                    <img id="user-pic" src="https://cdn-icons-png.flaticon.com/512/149/149071.png"/>
+                    <label class="edit-pic" for="upload-pic"><i class="fa-solid fa-camera"></i></label>
+                    <input type="file" id="upload-pic" hidden accept="image/*" onchange="previewImg(this)"/>
+                </div>
+                <h3 id="user-name-side" style="font-size: 18px;">नमस्ते!</h3>
+                <p id="user-id-side" style="font-size: 11px; color: var(--brand-orange); font-weight: 700; margin-top: 5px;"></p>
+            </div>
+
+            <div class="dash-nav">
+                <div class="nav-item active" onclick="showTab('profile', this)"><i class="fa-solid fa-user-circle"></i> My Profile</div>
+                <div class="nav-item" onclick="showTab('chaipass', this)"><i class="fa-solid fa-mug-hot"></i> Chai Pass</div>
+                <div class="nav-item" onclick="showTab('wallet', this)"><i class="fa-solid fa-wallet"></i> Swad Wallet</div>
+                <div class="nav-item" onclick="showTab('tokens', this)"><i class="fa-solid fa-ticket"></i> My Tokens</div>
+                <div class="nav-item" onclick="showTab('orders', this)"><i class="fa-solid fa-box-open"></i> Product Orders</div>
+                <a class="nav-item mobile-home-item" href="index.html" style="text-decoration:none;"><i class="fa-solid fa-house"></i> Back to Home</a>
+                <div class="nav-item" style="color: #e74c3c; margin-top: 30px;" onclick="handleLogout()"><i class="fa-solid fa-power-off"></i> Sign Out</div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="dash-content">
+            
+            <!-- PROFILE TAB -->
+            <section id="tab-profile" class="tab-panel active">
+                <h2 style="font-family: 'Cinzel', 'Rozha One', serif; margin-bottom: 25px;">Profile Settings</h2>
+                <div style="max-width: 450px;">
+                    <label style="font-size: 12px; font-weight: 700; color: #888;">FULL NAME</label>
+                    <input type="text" id="name-in" style="width:100%; padding:14px; margin:8px 0 20px; border:1px solid #ddd; border-radius:12px; font-family: inherit;">
+                    
+                    <label style="font-size: 12px; font-weight: 700; color: #888;">PHONE NUMBER</label>
+                    <input type="tel" id="phone-in" style="width:100%; padding:14px; margin:8px 0 20px; border:1px solid #ddd; border-radius:12px;">
+                    
+                    <label style="font-size: 12px; font-weight: 700; color: #888;">EMAIL ID</label>
+                    <input type="text" id="email-view" readonly style="width:100%; padding:14px; margin:8px 0 30px; border:1px solid #eee; background: #f9f9f9; border-radius:12px; color: #aaa;">
+                    
+                    <button onclick="updateProfile()" style="width:100%; padding:15px; background: var(--brand-green); color: white; border: none; border-radius: 50px; font-weight: 700; cursor: pointer;">Save Changes</button>
+                </div>
+            </section>
+
+            <!-- CHAI PASS TAB -->
+            <section id="tab-chaipass" class="tab-panel">
+                <h2 style="font-family: 'Cinzel', 'Rozha One', serif; margin-bottom: 20px;">डिजिटल चाय पास (Chai Pass)</h2>
+                <div class="chai-pass-card">
+                    <div class="chai-pass-head">
+                        <div>
+                            <h3 style="font-family: 'Cinzel', 'Rozha One', serif; font-size:20px; color:#231812;">7-विज़िट चाय कार्ड</h3>
+                            <p style="font-size:12.5px; color:#6e5e54;">आपकी ID: <strong id="chai-pass-id">---</strong></p>
+                        </div>
+                        <span class="chai-pass-badge" id="chai-pass-count">0 / 7 पूरे</span>
+                    </div>
+                    <div class="chai-stamps-grid" id="chai-stamps-grid"></div>
+                    <p id="chai-pass-msg" style="font-size:14px; font-weight:600; color:#231812; margin-top:8px;">
+                        काउंटर पर अपनी ID बताकर चाय स्टैम्प जुड़वाएं ☕
+                    </p>
+                    <p style="font-size:12px; color:#6e5e54; margin-top:6px;">
+                        कुल विज़िट: <strong id="chai-total-visits">0</strong>
+                    </p>
+                </div>
+            </section>
+
+            <!-- WALLET TAB -->
+            <section id="tab-wallet" class="tab-panel">
+                <h2 style="font-family: 'Cinzel', 'Rozha One', serif; margin-bottom: 25px;">Swad Wallet</h2>
+                <div class="wallet-card">
+                    <p style="font-size: 12px; opacity: 0.8; letter-spacing: 1px;">AVAILABLE BALANCE</p>
+                    <div class="bal-amt">₹<span id="bal-val">0.00</span></div>
+                    <p style="font-size: 11px; margin-top: 10px;">User ID: <span id="uid-val">---</span></p>
+                </div>
+                <button onclick="location.href='wallet-recharge.html'" style="width:100%; max-width: 400px; padding: 16px; background: var(--brand-orange); color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;">+ Add Money / Recharge</button>
+            </section>
+
+            <!-- TOKENS TAB -->
+            <section id="tab-tokens" class="tab-panel">
+                <h2 style="font-family: 'Cinzel', 'Rozha One', serif; margin-bottom: 25px;">My Local Tokens</h2>
+                <div id="token-list-container">
+                    <!-- Dynamic Tokens will load here -->
+                    <p style="color: #999; text-align: center; padding: 40px;">No tokens found.</p>
+                </div>
+            </section>
+
+            <!-- ORDERS TAB -->
+            <section id="tab-orders" class="tab-panel">
+                <h2 style="font-family: 'Cinzel', 'Rozha One', serif; margin-bottom: 16px;">My Product Orders</h2>
+                <div class="orders-toolbar">
+                    <div class="orders-filters" id="orders-filters">
+                        <button type="button" class="ord-filter-btn active" data-st="All">All</button>
+                        <button type="button" class="ord-filter-btn" data-st="Processing">Processing</button>
+                        <button type="button" class="ord-filter-btn" data-st="Shipped">Shipped</button>
+                        <button type="button" class="ord-filter-btn" data-st="Delivered">Delivered</button>
+                    </div>
+                    <span class="orders-count" id="orders-count-label"></span>
+                </div>
+                <div id="order-list-container">
+                    <!-- Dynamic Orders will load here -->
+                    <p style="color: #999; text-align: center; padding: 40px;">No orders found.</p>
+                </div>
+                <div class="orders-pagination" id="orders-pagination"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- JS MODULES -->
+    <script type="module">
+        import { auth, db } from "./firebase-config.js";
+        import { esc, inr } from "./utils.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { doc, getDoc, updateDoc, setDoc, collection, query, where, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        let currentUID = null;
+
+        // 1. AUTH CHECK
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUID = user.uid;
+                loadUserData(user);
+                loadWallet(user.uid);
+                loadChaiPass(user.uid);
+                loadHistory("daily_tokens", "token-list-container", "userId");
+                loadOrderHistory(user.uid);
+            } else {
+                location.href = "auth.html";
+            }
+        });
+
+        // 2. LOAD USER PROFILE
+        async function loadUserData(user) {
+            const docSnap = await getDoc(doc(db, "users", user.uid));
+            const data = docSnap.exists() ? docSnap.data() : {};
+            
+            // Smart ID Logic
+            const uName = (data.name || user.displayName || "GUEST").substring(0,3).toUpperCase();
+            const uPhone = (data.phone || "0000").slice(-4);
+            const smartID = `BS-${uName}-${uPhone}`;
+
+            document.getElementById('user-name-side').innerText = data.name || "Bachhrawan User";
+            document.getElementById('user-id-side').innerText = "ID: " + smartID;
+            document.getElementById('uid-val').innerText = smartID;
+            document.getElementById('chai-pass-id').innerText = smartID;
+            document.getElementById('user-pic').src = data.photoURL || "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+            
+            document.getElementById('name-in').value = data.name || "";
+            document.getElementById('phone-in').value = data.phone || "";
+            document.getElementById('email-view').value = user.email || "Phone Login";
+        }
+
+        // 3. REAL-TIME WALLET
+        function loadWallet(uid) {
+            onSnapshot(doc(db, "swad_wallets", uid), (doc) => {
+                if(doc.exists()) {
+                    document.getElementById('bal-val').innerText = doc.data().balance.toFixed(2);
+                }
+            });
+        }
+
+        // 3B. REAL-TIME CHAI PASS (7-STAMP CARD)
+        function renderChaiStamps(stamps, totalVisits) {
+            const clamped = Math.max(0, Math.min(7, Number(stamps) || 0));
+            const grid = document.getElementById('chai-stamps-grid');
+            const countEl = document.getElementById('chai-pass-count');
+            const msgEl = document.getElementById('chai-pass-msg');
+            const totalEl = document.getElementById('chai-total-visits');
+
+            countEl.textContent = `${clamped} / 7 पूरे`;
+            totalEl.textContent = String(Number(totalVisits) || 0);
+
+            grid.innerHTML = '';
+            for (let i = 1; i <= 7; i++) {
+                const filled = i <= clamped;
+                const slot = document.createElement('div');
+                slot.className = `chai-stamp${filled ? ' filled' : ''}`;
+                slot.innerHTML = filled
+                    ? `<i class="fa-solid fa-mug-hot"></i><span>✓</span>`
+                    : `<i class="fa-solid fa-mug-saucer"></i><span>${i}</span>`;
+                grid.appendChild(slot);
+            }
+
+            if (clamped >= 7) {
+                msgEl.textContent = "7 / 7 पूरे हुए! काउंटर पर अपना चाय पास दिखाएं ☕❤️";
+            } else {
+                msgEl.textContent = `आपके ${clamped} / 7 चाय विज़िट पूरे हुए — ${7 - clamped} और बाकी!`;
+            }
+        }
+
+        function loadChaiPass(uid) {
+            renderChaiStamps(0, 0);
+            onSnapshot(doc(db, "chai_passes", uid), (snap) => {
+                if (snap.exists()) {
+                    const d = snap.data();
+                    renderChaiStamps(d.stamps || 0, d.totalVisits || 0);
+                } else {
+                    renderChaiStamps(0, 0);
+                }
+            });
+        }
+
+        // 4. LOAD HISTORY (Tokens & Orders)
+        function loadHistory(colName, containerId, field) {
+            const q = query(collection(db, colName), where(field, "==", currentUID), orderBy("timestamp", "desc"));
+            onSnapshot(q, (snapshot) => {
+                const container = document.getElementById(containerId);
+                container.innerHTML = "";
+                if(snapshot.empty) { container.innerHTML = "<p style='text-align:center;color:#999;padding:20px;'>Kucch nahi mila.</p>"; return; }
+                
+                snapshot.forEach(d => {
+                    const data = d.data();
+                    const statusClass = data.status === 'Paid' ? 'st-paid' : 'st-pending';
+                    container.innerHTML += `
+                        <div class="item-row" style="border-left-color: ${data.status === 'Paid' ? '#2e7d32' : '#e67e22'}">
+                            <div>
+                                <b style="font-size: 16px;">#${esc(data.token || data.orderId)}</b><br>
+                                <small style="color:#888;">${esc(data.date || 'Recent')}</small>
+                            </div>
+                            <div style="text-align:right">
+                                <div style="font-weight:700;">₹${esc(data.amount || data.total)}</div>
+                                <span class="status-badge ${statusClass}">${esc(data.status)}</span>
+                            </div>
+                        </div>`;
+                });
+            });
+        }
+
+        // 4B. ADVANCE PRODUCT ORDERS HISTORY (AMAZON / FLIPKART STYLE + PAGINATION)
+        function safeUrl(u, fallback) {
+            const s = String(u || "").trim();
+            if (/^https?:\/\//i.test(s) || (s.startsWith("/") && !s.startsWith("//")) || /^[a-z0-9_-]+\.html(\?.*)?$/i.test(s)) {
+                return s;
+            }
+            return fallback;
+        }
+
+        function formatOrderDateTime(data) {
+            if (data.timestamp && typeof data.timestamp.toDate === "function") {
+                const dt = data.timestamp.toDate();
+                return dt.toLocaleString("hi-IN", {
+                    timeZone: "Asia/Kolkata",
+                    day: "numeric", month: "short", year: "numeric",
+                    hour: "2-digit", minute: "2-digit", hour12: true
+                }) + " IST";
+            }
+            return data.date || "Recent";
+        }
+
+        function statusBadgeClass(status) {
+            const s = String(status || "").toLowerCase();
+            if (s === "delivered") return "ord-st-delivered";
+            if (s === "out for delivery") return "ord-st-out";
+            if (s === "shipped") return "ord-st-shipped";
+            return "ord-st-processing";
+        }
+
+        function statusStepLevel(status) {
+            const s = String(status || "").toLowerCase();
+            if (s === "delivered") return 4;
+            if (s === "out for delivery") return 3;
+            if (s === "shipped") return 2;
+            return 1;
+        }
+
+        const ORDERS_PAGE_SIZE = 4;
+        let allOrders = [];
+        let orderFilter = "All";
+        let orderPage = 1;
+
+        function renderOrdersPage() {
+            const container = document.getElementById("order-list-container");
+            const pagEl = document.getElementById("orders-pagination");
+            const countEl = document.getElementById("orders-count-label");
+
+            const filtered = allOrders.filter(o => orderFilter === "All" || String(o.status || "Processing").toLowerCase() === orderFilter.toLowerCase());
+            const total = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(total / ORDERS_PAGE_SIZE));
+            if (orderPage > totalPages) orderPage = totalPages;
+            if (orderPage < 1) orderPage = 1;
+
+            const startIdx = (orderPage - 1) * ORDERS_PAGE_SIZE;
+            const slice = filtered.slice(startIdx, startIdx + ORDERS_PAGE_SIZE);
+
+            countEl.textContent = total ? `Showing ${startIdx + 1}–${startIdx + slice.length} of ${total} orders` : "0 orders";
+            container.innerHTML = "";
+            pagEl.innerHTML = "";
+
+            if (!slice.length) {
+                container.innerHTML = "<p style='text-align:center;color:#999;padding:30px;'>Koi product order nahi mila.</p>";
+                return;
+            }
+
+            slice.forEach((data) => {
+                const items = Array.isArray(data.items) ? data.items : [];
+                const lvl = statusStepLevel(data.status);
+                const card = document.createElement("article");
+                card.className = "order-card";
+
+                const itemsHtml = items.map((it) => {
+                    const qty = Number(it.qty || 1);
+                    const unitPrice = Number(it.price || 0);
+                    const sub = unitPrice * qty;
+                    const prodLink = safeUrl(it.url, `shop.html?q=${encodeURIComponent(it.name || "")}`);
+                    const imgSrc = safeUrl(it.img, "logo.png");
+                    return `
+                        <a href="${esc(prodLink)}" class="order-item-link">
+                            <img src="${esc(imgSrc)}" alt="${esc(it.name)}" class="order-item-img" loading="lazy">
+                            <div class="order-item-info">
+                                <div class="order-item-name">${esc(it.name)}</div>
+                                <div class="order-item-sub">Qty: ${esc(qty)} × ${esc(inr(unitPrice))}</div>
+                                <span class="order-item-view">Product देखें →</span>
+                            </div>
+                            <div class="order-item-price">${esc(inr(sub))}</div>
+                        </a>
+                    `;
+                }).join("");
+
+                card.innerHTML = `
+                    <div class="order-card-head">
+                        <div class="order-meta-group">
+                            <div class="order-meta-item">
+                                <small>Order ID</small>
+                                <strong>#${esc(data.orderId || data.id)}</strong>
+                            </div>
+                            <div class="order-meta-item">
+                                <small>Date &amp; Time</small>
+                                <strong>${esc(formatOrderDateTime(data))}</strong>
+                            </div>
+                            <div class="order-meta-item">
+                                <small>Total Paid</small>
+                                <strong style="color:var(--brand-orange);">${esc(inr(data.total || 0))}</strong>
+                            </div>
+                        </div>
+                        <span class="ord-status-pill ${statusBadgeClass(data.status)}">${esc(data.status || "Processing")}</span>
+                    </div>
+                    <div class="order-progress">
+                        <div class="ord-step ${lvl >= 1 ? "done" : ""}">✓ Placed</div>
+                        <div class="ord-step ${lvl >= 2 ? "done" : ""}">${lvl >= 2 ? "✓ " : ""}Shipped</div>
+                        <div class="ord-step ${lvl >= 3 ? "done" : ""}">${lvl >= 3 ? "✓ " : ""}Out for Delivery</div>
+                        <div class="ord-step ${lvl >= 4 ? "done" : ""}">${lvl >= 4 ? "✓ " : ""}Delivered</div>
+                    </div>
+                    <div class="order-items-list">${itemsHtml || "<p style='color:#888;font-size:13px;'>Items detail uplabdh nahi hai.</p>"}</div>
+                    <div class="order-card-foot">
+                        <span style="font-size:12px; color:#6e5e54;">${items.length} item${items.length === 1 ? "" : "s"}</span>
+                        <div class="order-foot-actions">
+                            <a href="track-order.html?id=${encodeURIComponent(data.orderId || "")}" class="btn-ord-track">
+                                <i class="fa-solid fa-truck-fast"></i> Track Order
+                            </a>
+                            <button type="button" class="btn-ord-rebuy">
+                                <i class="fa-solid fa-rotate-left"></i> Buy Again
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector(".btn-ord-rebuy").addEventListener("click", () => {
+                    if (!items.length) return;
+                    const cart = JSON.parse(localStorage.getItem("myCart")) || [];
+                    items.forEach((it) => {
+                        const ex = cart.find(c => c.name === it.name);
+                        if (ex) ex.qty = (Number(ex.qty) || 1) + (Number(it.qty) || 1);
+                        else cart.push({
+                            name: it.name,
+                            price: Number(it.price || 0),
+                            img: it.img || "logo.png",
+                            qty: Number(it.qty || 1),
+                            url: it.url || `shop.html?q=${encodeURIComponent(it.name || "")}`
+                        });
+                    });
+                    localStorage.setItem("myCart", JSON.stringify(cart));
+                    location.href = "cart.html";
+                });
+
+                container.appendChild(card);
+            });
+
+            if (totalPages > 1) {
+                const prevBtn = document.createElement("button");
+                prevBtn.type = "button";
+                prevBtn.className = "ord-page-btn";
+                prevBtn.id = "orders-prev-btn";
+                prevBtn.disabled = orderPage <= 1;
+                prevBtn.innerHTML = `<i class="fa-solid fa-chevron-left"></i> Previous`;
+                prevBtn.addEventListener("click", () => { orderPage--; renderOrdersPage(); });
+                pagEl.appendChild(prevBtn);
+
+                const info = document.createElement("span");
+                info.className = "ord-page-info";
+                info.textContent = `Page ${orderPage} of ${totalPages}`;
+                pagEl.appendChild(info);
+
+                const nextBtn = document.createElement("button");
+                nextBtn.type = "button";
+                nextBtn.className = "ord-page-btn";
+                nextBtn.id = "orders-next-btn";
+                nextBtn.disabled = orderPage >= totalPages;
+                nextBtn.innerHTML = `Next <i class="fa-solid fa-chevron-right"></i>`;
+                nextBtn.addEventListener("click", () => { orderPage++; renderOrdersPage(); });
+                pagEl.appendChild(nextBtn);
+            }
+        }
+
+        document.querySelectorAll("#orders-filters .ord-filter-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("#orders-filters .ord-filter-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                orderFilter = btn.dataset.st;
+                orderPage = 1;
+                renderOrdersPage();
+            });
+        });
+
+        function loadOrderHistory(uid) {
+            const q = query(collection(db, "orders"), where("userId", "==", uid), orderBy("timestamp", "desc"));
+            onSnapshot(q, (snapshot) => {
+                allOrders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                orderPage = 1;
+                renderOrdersPage();
+            });
+        }
+
+        // 5. UPDATE PROFILE
+        window.updateProfile = async () => {
+            const name = document.getElementById('name-in').value;
+            const phone = document.getElementById('phone-in').value;
+            await setDoc(doc(db, "users", currentUID), { name, phone }, { merge: true });
+            alert("Profile Updated! ✅");
+        };
+
+        // 6. PHOTO PREVIEW & UPLOAD
+        window.previewImg = (input) => {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    const base64 = e.target.result;
+                    document.getElementById('user-pic').src = base64;
+                    await updateDoc(doc(db, "users", currentUID), { photoURL: base64 });
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+
+        // UI HELPERS
+        window.showTab = (name, el) => {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            el.classList.add('active');
+            if (window.innerWidth <= 768) toggleSide(false); // Close sidebar on mobile after selection
+        };
+
+        window.toggleSide = (forceOpen) => {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const open = typeof forceOpen === 'boolean' ? forceOpen : !sidebar.classList.contains('open');
+            sidebar.classList.toggle('open', open);
+            overlay.classList.toggle('active', open);
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') toggleSide(false);
+        });
+
+        window.handleLogout = () => signOut(auth).then(() => location.href = "index.html");
+
+    </script>
+
+    <!-- DASHBOARD FOOTER -->
+<footer class="dash-site-footer">
+    <p style="font-weight:700; margin-bottom:5px;">Bachhrawan Swad</p>
+    <p style="opacity:0.6;">© 2026 Bachhrawan Swad. All Rights Reserved. Pure & Traditional Delights.</p>
+</footer>
+    <script src="site-footer.js" defer></script>
+</body>
+</html>
