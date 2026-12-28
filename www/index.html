@@ -38,15 +38,19 @@
           <div class="topbar-title display-font">Bachhrawan Swad</div>
           <div class="topbar-status">
             <span id="topStatusDot" class="status-dot"></span>
-            <span id="topStatusText">जाँच हो रही है...</span>
+            <span id="topStatusText">...</span>
           </div>
         </div>
       </div>
       <div class="topbar-actions">
+        <div id="langToggle" class="lang-pill" onclick="window.toggleLang()" title="Language">
+          <span id="langHi" class="active">हिन्दी</span>
+          <span id="langEn">EN</span>
+        </div>
         <button class="chip-btn" onclick="window.switchTab('menu')">
-          <span>🔥</span><span>आज क्या मिलेगा?</span>
+          <span>🔥</span><span data-i18n="liveBtn">लाइव मेनू</span>
         </button>
-        <button id="topAvatarBtn" class="avatar-btn" onclick="window.switchTab('account')" title="खाता">
+        <button id="topAvatarBtn" class="avatar-btn" onclick="window.switchTab('account')" title="Account">
           <span id="topAvatarFallback">👤</span>
         </button>
       </div>
@@ -64,24 +68,24 @@
             </div>
             <div id="istClockBadge" class="ist-clock">--:--:-- IST</div>
           </div>
-          <div id="heroDateDay" style="font-size:12px;color:#f3d9b1;margin-bottom:4px;">लोड हो रहा है...</div>
-          <div id="heroHeadline" class="display-font" style="font-size:22px;color:#ffffff;line-height:1.25;">
+          <div id="heroDateDay" style="font-size:12px;color:#f3d9b1;margin-bottom:4px;">...</div>
+          <div id="heroHeadline" class="display-font" style="font-size:21px;color:#ffffff;line-height:1.25;" data-i18n="heroHeadline">
             सुबह 5:00 से रात 8:30 तक सेवा
           </div>
-          <div id="heroSubNote" style="font-size:12px;color:#fde68a;margin-top:4px;">
+          <div id="heroSubNote" style="font-size:12px;color:#fde68a;margin-top:4px;" data-i18n="heroSub">
             गेंद पकौड़ा: सुबह 8:00 – दोपहर 1:00 | फ़ास्ट फ़ूड: दोपहर 2:00 से
           </div>
           <div class="timer-grid">
             <div class="timer-box">
-              <div class="label">दुकान समय</div>
+              <div class="label" data-i18n="shopTimeLbl">दुकान समय</div>
               <div id="tShopRange" class="val">5:00–20:30</div>
             </div>
             <div class="timer-box">
-              <div class="label">गेंद पकौड़ा</div>
+              <div class="label" data-i18n="pakodaLbl">गेंद पकौड़ा</div>
               <div id="tPakodaStatus" class="val">8:00–13:00</div>
             </div>
             <div class="timer-box">
-              <div class="label">अगला बदलाव</div>
+              <div id="tCountdownLabel" class="label" data-i18n="nextChangeLbl">अगला बदलाव</div>
               <div id="tCountdownVal" class="val">--:--:--</div>
             </div>
           </div>
@@ -93,41 +97,41 @@
             <div id="wIcon" class="weather-icon-3d">🌤️</div>
             <div>
               <div id="wTemp" class="weather-temp">--°C</div>
-              <div id="wDesc" class="weather-desc">बछरावाँ मौसम लोड हो रहा है...</div>
+              <div id="wDesc" class="weather-desc" data-i18n="weatherLoading">बछरावाँ मौसम...</div>
             </div>
           </div>
-          <div class="weather-cta">पूरा मौसम ›</div>
+          <div class="weather-cta" data-i18n="weatherMore">पूरा मौसम ›</div>
         </div>
 
         <!-- Quick Actions 3D Grid -->
         <div class="section-head">
-          <h2 class="display-font">त्वरित सेवाएँ</h2>
-          <span>1 टैप में खोलें</span>
+          <h2 class="display-font" data-i18n="quickHead">त्वरित सेवाएँ</h2>
+          <span data-i18n="quickSub">1 टैप में खोलें</span>
         </div>
         <div class="quick-grid">
           <div class="quick-tile" onclick="window.switchTab('menu')">
             <div class="quick-icon">🍽️</div>
-            <div class="quick-label">लाइव मेनू</div>
+            <div class="quick-label" data-i18n="qLiveMenu">लाइव मेनू</div>
           </div>
           <div class="quick-tile" onclick="window.switchTab('shop')">
             <div class="quick-icon">🛍️</div>
-            <div class="quick-label">ऑर्डर / शॉप</div>
+            <div class="quick-label" data-i18n="qShop">ऑर्डर / शॉप</div>
           </div>
           <div class="quick-tile" onclick="window.switchTab('account')">
             <div class="quick-icon">🎫</div>
-            <div class="quick-label">डिजिटल चाय पास</div>
+            <div class="quick-label" data-i18n="qChaiPass">डिजिटल चाय पास</div>
           </div>
           <div class="quick-tile" onclick="window.openQuizTab()">
             <div class="quick-icon">🧠</div>
-            <div class="quick-label">चाय टाइम क्विज़</div>
+            <div class="quick-label" data-i18n="qQuiz">चाय टाइम क्विज़</div>
           </div>
           <div class="quick-tile" onclick="window.openWishTab()">
             <div class="quick-icon">💌</div>
-            <div class="quick-label">बछरावाँ विश बोर्ड</div>
+            <div class="quick-label" data-i18n="qWishes">विश बोर्ड</div>
           </div>
           <div class="quick-tile" onclick="window.openTrackSheet()">
             <div class="quick-icon">📦</div>
-            <div class="quick-label">ऑर्डर ट्रैक</div>
+            <div class="quick-label" data-i18n="qTrack">ऑर्डर ट्रैक</div>
           </div>
         </div>
 
@@ -152,44 +156,40 @@
             </div>
             <div>
               <div class="display-font" style="font-size:20px;color:#231812;font-weight:800;">Bachhrawan Swad</div>
-              <div style="font-size:12px;color:#6e5e54;">“स्वाद ऐसा जो दिल में बस जाए...”</div>
+              <div style="font-size:12px;color:#6e5e54;" data-i18n="tagline">“स्वाद ऐसा जो दिल में बस जाए...”</div>
             </div>
           </div>
-          <div id="shayariText" class="shayari-box">लोड हो रही है...</div>
+          <div id="shayariText" class="shayari-box">...</div>
           <div class="btn-row">
-            <button class="btn-3d btn-ghost" onclick="window.nextShayari()">✨ अगली शायरी</button>
-            <button class="btn-3d btn-wa" onclick="window.shareShayari()">📲 WhatsApp शेयर</button>
+            <button class="btn-3d btn-ghost" onclick="window.nextShayari()" data-i18n="nextShayari">✨ अगली शायरी</button>
+            <button class="btn-3d btn-wa" onclick="window.shareShayari()" data-i18n="waShare">📲 WhatsApp शेयर</button>
           </div>
         </div>
 
         <!-- Bachhrawan Ki Baatein -->
         <div class="section-head">
-          <h2 class="display-font">बछरावाँ की बातें</h2>
-          <span>लोकल अपडेट्स</span>
+          <h2 class="display-font" data-i18n="baateinHead">बछरावाँ की बातें</h2>
+          <span data-i18n="baateinSub">लोकल अपडेट्स</span>
         </div>
-        <div id="baateinRow" class="h-scroll">
-          <div class="card-3d h-card">
-            <div style="font-size:13px;color:#6e5e54;">अपडेट्स लोड हो रहे हैं...</div>
-          </div>
-        </div>
+        <div id="baateinRow" class="h-scroll"></div>
 
-        <!-- Brand Info Footer Card (Native Style) -->
+        <!-- Brand Info Card -->
         <div class="card-3d" style="margin-top:14px;text-align:center;">
-          <div class="display-font" style="font-size:18px;color:#d35400;font-weight:800;">जहाँ हर कौर में अपनापन है ❤️</div>
-          <div style="font-size:12px;color:#6e5e54;margin-top:4px;">लालगंज रोड, बछरावाँ, रायबरेली, उत्तर प्रदेश</div>
+          <div class="display-font" style="font-size:18px;color:#d35400;font-weight:800;" data-i18n="closingLine">जहाँ हर कौर में अपनापन है ❤️</div>
+          <div style="font-size:12px;color:#6e5e54;margin-top:4px;" data-i18n="addressLine">लालगंज रोड, बछरावाँ, रायबरेली, उत्तर प्रदेश</div>
         </div>
       </section>
 
       <!-- TAB 2: MENU (Live Menu + Daily Special) -->
       <section id="tab-menu" class="tab-pane">
         <div class="segmented">
-          <button id="segLiveMenu" class="seg-btn active" onclick="window.setMenuMode('live')">अभी क्या मिलेगा? (Live)</button>
-          <button id="segDailyMenu" class="seg-btn" onclick="window.setMenuMode('daily')">डेली स्पेशल मेनू</button>
+          <button id="segLiveMenu" class="seg-btn active" onclick="window.setMenuMode('live')" data-i18n="segLive">अभी क्या मिलेगा?</button>
+          <button id="segDailyMenu" class="seg-btn" onclick="window.setMenuMode('daily')" data-i18n="segDaily">डेली स्पेशल</button>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:#6e5e54;font-weight:600;">
-          <span id="menuLastSync">आख़िरी बार देखा: --:--</span>
-          <button class="chip-btn" style="padding:5px 10px;" onclick="window.refreshMenus(true)">↻ रिफ्रेश</button>
+          <span id="menuLastSync">--:--</span>
+          <button class="chip-btn" style="padding:5px 10px;" onclick="window.refreshMenus(true)" data-i18n="refreshBtn">↻ रिफ्रेश</button>
         </div>
 
         <div id="menuContainer"></div>
@@ -197,39 +197,50 @@
 
       <!-- TAB 3: SHOP -->
       <section id="tab-shop" class="tab-pane">
-        <input id="shopSearchInput" type="search" class="app-input" placeholder="🔍 समोसा, चाय, लड्डू, मोमोज़ खोजें..." oninput="window.renderShop()" />
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="shopSearchInput" type="search" class="app-input" style="margin-bottom:0;flex:1;" placeholder="🔍 खोजें (Samosa, Ladoo...)" oninput="window.setShopPage(1)" />
+          <select id="shopSortSelect" class="app-input" style="margin-bottom:0;width:118px;padding:10px 8px;font-size:12px;" onchange="window.setShopPage(1)">
+            <option value="default">Sort</option>
+            <option value="low">₹ Low–High</option>
+            <option value="high">₹ High–Low</option>
+          </select>
+        </div>
         <div id="shopCats" class="chips-row"></div>
         <div id="shopGrid" class="shop-grid"></div>
+        <div id="shopPagination" class="btn-row" style="margin-top:12px;"></div>
       </section>
 
       <!-- TAB 4: FUN (Quiz & Wish Board) -->
       <section id="tab-fun" class="tab-pane">
         <div class="segmented">
-          <button id="segQuiz" class="seg-btn active" onclick="window.setFunMode('quiz')">🧠 चाय टाइम क्विज़</button>
-          <button id="segWishes" class="seg-btn" onclick="window.setFunMode('wishes')">💌 बछरावाँ विश बोर्ड</button>
+          <button id="segQuiz" class="seg-btn active" onclick="window.setFunMode('quiz')" data-i18n="segQuiz">🧠 चाय टाइम क्विज़</button>
+          <button id="segWishes" class="seg-btn" onclick="window.setFunMode('wishes')" data-i18n="segWishes">💌 विश बोर्ड</button>
         </div>
         <div id="funContainer"></div>
       </section>
 
-      <!-- TAB 5: ACCOUNT (Chai Pass, Orders, Auth) -->
+      <!-- TAB 5: ACCOUNT (Chai Pass, Wallet, Orders, Auth) -->
       <section id="tab-account" class="tab-pane">
         <!-- 3D Digital Chai Pass -->
         <div class="chai-pass-3d">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <div>
               <div style="font-size:11px;letter-spacing:1px;color:#fcd34d;font-weight:700;">DIGITAL CHAI PASS</div>
-              <div id="passHolderName" class="display-font" style="font-size:22px;color:#fff;">मेहमान ग्राहक</div>
+              <div id="passHolderName" class="display-font" style="font-size:21px;color:#fff;">मेहमान ग्राहक</div>
             </div>
-            <img src="logo.png" alt="Logo" style="width:42px;height:42px;object-fit:contain;" />
+            <img src="logo.png" alt="Logo" style="width:40px;height:40px;object-fit:contain;" />
           </div>
           <div style="display:flex;justify-content:space-between;align-items:flex-end;">
             <div>
-              <div style="font-size:11px;color:#d6b89c;">चाय स्टैम्प्स / पॉइंट्स</div>
-              <div id="passPoints" style="font-size:24px;font-weight:800;color:#ffd57e;">0 ☕</div>
+              <div style="font-size:11px;color:#f3d9b1;" data-i18n="chaiPointsLbl">चाय पॉइंट्स</div>
+              <div id="passPoints" style="font-size:22px;font-weight:800;color:#ffd57e;">0 ☕</div>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:11px;color:#d6b89c;">वॉलेट बैलेंस</div>
-              <div id="passWallet" style="font-size:18px;font-weight:800;color:#86efac;">₹0</div>
+              <div style="font-size:11px;color:#f3d9b1;" data-i18n="walletLbl">वॉलेट बैलेंस</div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div id="passWallet" style="font-size:18px;font-weight:800;color:#86efac;">₹0</div>
+                <button class="chip-btn" style="padding:4px 9px;font-size:10px;" onclick="window.openWalletSheet()" data-i18n="addMoneyBtn">+ जोड़ें</button>
+              </div>
             </div>
           </div>
         </div>
@@ -237,41 +248,41 @@
         <div id="authCard" class="card-3d"></div>
 
         <div class="section-head">
-          <h2 class="display-font">मेरे ऑर्डर्स</h2>
-          <span id="ordersCountLbl">0 ऑर्डर</span>
+          <h2 class="display-font" data-i18n="ordersHead">मेरे ऑर्डर्स</h2>
+          <span id="ordersCountLbl">0</span>
         </div>
         <div id="ordersContainer"></div>
       </section>
     </main>
 
-    <!-- Floating Bag Bar (only when cart > 0) -->
+    <!-- Floating Bag Bar -->
     <div id="floatingBagBar" class="floating-bag-bar" onclick="window.openCartSheet()">
-      <span id="bagSummaryText">🛍️ 0 आइटम</span>
-      <span>बैग देखें ›</span>
+      <span id="bagSummaryText">🛍️ 0</span>
+      <span data-i18n="viewBag">बैग देखें ›</span>
     </div>
 
     <!-- Native 5-Tab Bottom Dock -->
     <nav class="bottom-dock">
       <button class="dock-item active" data-tab="home" onclick="window.switchTab('home')">
         <span class="ico">🏠</span>
-        <span class="lbl">होम</span>
+        <span class="lbl" data-i18n="navHome">होम</span>
       </button>
       <button class="dock-item" data-tab="menu" onclick="window.switchTab('menu')">
         <span class="ico">📋</span>
-        <span class="lbl">मेनू</span>
+        <span class="lbl" data-i18n="navMenu">मेनू</span>
       </button>
       <button class="dock-item" data-tab="shop" onclick="window.switchTab('shop')">
         <span class="ico">🛍️</span>
-        <span class="lbl">दुकान</span>
+        <span class="lbl" data-i18n="navShop">दुकान</span>
         <span id="bagDockBadge" class="dock-badge">0</span>
       </button>
       <button class="dock-item" data-tab="fun" onclick="window.switchTab('fun')">
         <span class="ico">✨</span>
-        <span class="lbl">मस्ती</span>
+        <span class="lbl" data-i18n="navFun">मस्ती</span>
       </button>
       <button class="dock-item" data-tab="account" onclick="window.switchTab('account')">
         <span class="ico">👤</span>
-        <span class="lbl">खाता</span>
+        <span class="lbl" data-i18n="navAccount">खाता</span>
       </button>
     </nav>
   </div>

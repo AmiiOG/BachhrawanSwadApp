@@ -8,6 +8,8 @@ import {
 import { auth, db } from './firebase-config.js';
 import {
   onAuthStateChanged,
+  GoogleAuthProvider,
+  signInWithPopup,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   updateProfile,
@@ -25,6 +27,164 @@ import {
   setDoc,
   serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+// ---------- Language (Hindi / English) ----------
+let lang = localStorage.getItem('bs_lang') || 'hi';
+
+const I18N = {
+  hi: {
+    liveBtn: 'लाइव मेनू',
+    heroHeadline: 'सुबह 5:00 से रात 8:30 तक सेवा',
+    heroSub: 'गेंद पकौड़ा: सुबह 8:00 – दोपहर 1:00 | फ़ास्ट फ़ूड: दोपहर 2:00 से',
+    shopTimeLbl: 'दुकान समय',
+    pakodaLbl: 'गेंद पकौड़ा',
+    nextChangeLbl: 'अगला बदलाव',
+    weatherLoading: 'बछरावाँ मौसम...',
+    weatherMore: 'पूरा मौसम ›',
+    quickHead: 'त्वरित सेवाएँ',
+    quickSub: '1 टैप में खोलें',
+    qLiveMenu: 'लाइव मेनू',
+    qShop: 'ऑर्डर / शॉप',
+    qChaiPass: 'डिजिटल चाय पास',
+    qQuiz: 'चाय टाइम क्विज़',
+    qWishes: 'विश बोर्ड',
+    qTrack: 'ऑर्डर ट्रैक',
+    tagline: '“स्वाद ऐसा जो दिल में बस जाए...”',
+    nextShayari: '✨ अगली शायरी',
+    waShare: '📲 WhatsApp शेयर',
+    baateinHead: 'बछरावाँ की बातें',
+    baateinSub: 'लोकल अपडेट्स',
+    closingLine: 'जहाँ हर कौर में अपनापन है ❤️',
+    addressLine: 'लालगंज रोड, बछरावाँ, रायबरेली, उत्तर प्रदेश',
+    segLive: 'अभी क्या मिलेगा?',
+    segDaily: 'डेली स्पेशल',
+    refreshBtn: '↻ रिफ्रेश',
+    segQuiz: '🧠 चाय टाइम क्विज़',
+    segWishes: '💌 विश बोर्ड',
+    chaiPointsLbl: 'चाय पॉइंट्स',
+    walletLbl: 'वॉलेट बैलेंस',
+    addMoneyBtn: '+ जोड़ें',
+    ordersHead: 'मेरे ऑर्डर्स',
+    viewBag: 'बैग देखें ›',
+    navHome: 'होम',
+    navMenu: 'मेनू',
+    navShop: 'दुकान',
+    navFun: 'मस्ती',
+    navAccount: 'खाता',
+    openNow: 'दुकान खुली है',
+    closedNow: 'अभी बंद है',
+    closingIn: 'बंद होने में',
+    openingIn: 'खुलने में',
+    availableNow: 'मिल रहा है ✅',
+    lastSeen: 'आख़िरी बार देखा',
+    searchPh: '🔍 खोजें (Samosa, Ladoo...)',
+    addBag: '+ बैग में जोड़ें',
+    addedToast: 'बैग में जोड़ा गया ✅',
+    guestName: 'मेहमान ग्राहक',
+    loginTab: 'लॉगिन करें',
+    regTab: 'नया खाता बनाएँ',
+    loginBtn: '🔐 ऐप में लॉगिन करें',
+    regBtn: '✨ नया खाता बनाएँ',
+    googleBtn: 'G Google से लॉगिन करें',
+    forgotBtn: 'पासवर्ड भूल गए?',
+    logoutBtn: 'लॉगआउट',
+    ordersLoginMsg: 'ऑर्डर देखने के लिए कृपया ऊपर लॉगिन करें।',
+    noOrdersMsg: 'अभी तक कोई ऑर्डर नहीं मिला।',
+    prevBtn: '◀ पिछला',
+    nextBtn: 'अगला ▶'
+  },
+  en: {
+    liveBtn: 'Live Menu',
+    heroHeadline: 'Open Daily: 5:00 AM to 8:30 PM',
+    heroSub: 'Gend Pakoda: 8:00 AM – 1:00 PM | Fast Food: 2:00 PM+',
+    shopTimeLbl: 'Shop Hours',
+    pakodaLbl: 'Gend Pakoda',
+    nextChangeLbl: 'Next Change',
+    weatherLoading: 'Bachhrawan Weather...',
+    weatherMore: 'Forecast ›',
+    quickHead: 'Quick Services',
+    quickSub: 'Open in 1 tap',
+    qLiveMenu: 'Live Menu',
+    qShop: 'Order / Shop',
+    qChaiPass: 'Chai Pass',
+    qQuiz: 'Chai Quiz',
+    qWishes: 'Wish Board',
+    qTrack: 'Track Order',
+    tagline: '“A taste that stays in your heart...”',
+    nextShayari: '✨ Next Shayari',
+    waShare: '📲 Share WhatsApp',
+    baateinHead: 'Bachhrawan Updates',
+    baateinSub: 'Local Stories',
+    closingLine: 'Where every bite feels like home ❤️',
+    addressLine: 'Lalganj Road, Bachhrawan, Raebareli, UP',
+    segLive: "What's Available?",
+    segDaily: 'Daily Special',
+    refreshBtn: '↻ Refresh',
+    segQuiz: '🧠 Chai Quiz',
+    segWishes: '💌 Wish Board',
+    chaiPointsLbl: 'Chai Points',
+    walletLbl: 'Wallet Balance',
+    addMoneyBtn: '+ Add',
+    ordersHead: 'My Orders',
+    viewBag: 'View Bag ›',
+    navHome: 'Home',
+    navMenu: 'Menu',
+    navShop: 'Shop',
+    navFun: 'Fun',
+    navAccount: 'Account',
+    openNow: 'Shop is Open',
+    closedNow: 'Currently Closed',
+    closingIn: 'Closes in',
+    openingIn: 'Opens in',
+    availableNow: 'Available ✅',
+    lastSeen: 'Last synced',
+    searchPh: '🔍 Search (Samosa, Ladoo...)',
+    addBag: '+ Add to Bag',
+    addedToast: 'Added to bag ✅',
+    guestName: 'Guest Customer',
+    loginTab: 'Login',
+    regTab: 'Create Account',
+    loginBtn: '🔐 Login to App',
+    regBtn: '✨ Create Account',
+    googleBtn: 'G Continue with Google',
+    forgotBtn: 'Forgot Password?',
+    logoutBtn: 'Logout',
+    ordersLoginMsg: 'Please login above to view your orders.',
+    noOrdersMsg: 'No orders found yet.',
+    prevBtn: '◀ Prev',
+    nextBtn: 'Next ▶'
+  }
+};
+
+function t(key) {
+  return (I18N[lang] && I18N[lang][key]) || I18N.hi[key] || key;
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.getElementById('langHi')?.classList.toggle('active', lang === 'hi');
+  document.getElementById('langEn')?.classList.toggle('active', lang === 'en');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (k) el.textContent = t(k);
+  });
+  const sInp = document.getElementById('shopSearchInput');
+  if (sInp) sInp.placeholder = t('searchPh');
+  updateClockAndStatus();
+  renderBaatein();
+  saveCart();
+  window.renderShop();
+  renderFun();
+  renderAccount();
+  if (liveMenuRows || dailyMenuRows) renderMenuView();
+}
+
+window.toggleLang = function() {
+  lang = lang === 'hi' ? 'en' : 'hi';
+  localStorage.setItem('bs_lang', lang);
+  applyLang();
+  showToast(lang === 'hi' ? 'भाषा: हिन्दी चुनी गई' : 'Language: English selected');
+};
 
 // ---------- Utilities ----------
 function esc(str) {
@@ -127,7 +287,7 @@ window.closeSheet = function() {
 };
 
 // ---------- Live Shop Timings & IST Clock ----------
-let shopSchedule = { open: '05:00', close: '20:30', pakodaStart: '08:00', pakodaEnd: '13:00', fastFoodStart: '14:00', note: '' };
+let shopSchedule = { open: '05:00', close: '20:30', pakodaStart: '08:00', pakodaEnd: '13:00' };
 
 function hhmmToMins(s) {
   const m = String(s || '').match(/^(\d{1,2}):(\d{2})$/);
@@ -144,9 +304,13 @@ function formatCountdown(secs) {
 
 function updateClockAndStatus() {
   const ist = getISTNow();
-  const days = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
-  const months = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
-  const dateStr = `${days[ist.getDay()]}, ${ist.getDate()} ${months[ist.getMonth()]} ${ist.getFullYear()}`;
+  const daysHi = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+  const daysEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const monthsHi = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+  const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const dateStr = lang === 'hi'
+    ? `${daysHi[ist.getDay()]}, ${ist.getDate()} ${monthsHi[ist.getMonth()]} ${ist.getFullYear()}`
+    : `${daysEn[ist.getDay()]}, ${ist.getDate()} ${monthsEn[ist.getMonth()]} ${ist.getFullYear()}`;
   const clk = document.getElementById('istClockBadge');
   const dd = document.getElementById('heroDateDay');
   if (clk) clk.textContent = `${formatTime24(ist)} IST`;
@@ -165,13 +329,13 @@ function updateClockAndStatus() {
   const heroPill = document.getElementById('heroLivePill');
   const heroLbl = document.getElementById('heroOpenLabel');
   if (topDot) topDot.classList.toggle('closed', !isOpen);
-  if (topTxt) topTxt.textContent = isOpen ? 'दुकान खुली है' : 'अभी बंद है';
+  if (topTxt) topTxt.textContent = isOpen ? t('openNow') : t('closedNow');
   if (heroPill) heroPill.classList.toggle('closed', !isOpen);
-  if (heroLbl) heroLbl.textContent = isOpen ? 'दुकान खुली है' : 'अभी बंद है';
+  if (heroLbl) heroLbl.textContent = isOpen ? t('openNow') : t('closedNow');
 
   const tPak = document.getElementById('tPakodaStatus');
   if (tPak) {
-    tPak.textContent = (nowMins >= pStartM && nowMins < pEndM) ? 'मिल रहा है ✅' : `${shopSchedule.pakodaStart}–${shopSchedule.pakodaEnd}`;
+    tPak.textContent = (nowMins >= pStartM && nowMins < pEndM) ? t('availableNow') : `${shopSchedule.pakodaStart}–${shopSchedule.pakodaEnd}`;
   }
   const tShop = document.getElementById('tShopRange');
   if (tShop) tShop.textContent = `${shopSchedule.open}–${shopSchedule.close}`;
@@ -180,10 +344,10 @@ function updateClockAndStatus() {
   const cdVal = document.getElementById('tCountdownVal');
   if (cdLbl && cdVal) {
     if (isOpen) {
-      cdLbl.textContent = 'बंद होने में';
+      cdLbl.textContent = t('closingIn');
       cdVal.textContent = formatCountdown(closeM * 60 - nowSecs);
     } else {
-      cdLbl.textContent = 'खुलने में';
+      cdLbl.textContent = t('openingIn');
       const target = nowMins < openM ? openM * 60 : (openM + 1440) * 60;
       cdVal.textContent = formatCountdown(target - nowSecs);
     }
@@ -206,20 +370,20 @@ async function loadShopTimings() {
   } catch {}
 }
 
-// ---------- Weather (Open-Meteo Live for Bachhrawan) ----------
+// ---------- Weather ----------
 let weatherCache = null;
 function wmoToInfo(code) {
-  if (code === 0) return ['☀️', 'साफ़ आसमान'];
-  if ([1, 2, 3].includes(code)) return ['⛅', 'हल्के बादल'];
-  if ([45, 48].includes(code)) return ['🌫️', 'कोहरा / धुंध'];
-  if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return ['🌧️', 'बारिश — चाय-पकौड़ा मौसम!'];
-  if ([95, 96, 99].includes(code)) return ['⛈️', 'आंधी-तूफ़ान'];
-  return ['🌤️', 'सुहावना मौसम'];
+  if (code === 0) return ['☀️', lang === 'hi' ? 'साफ़ आसमान' : 'Clear Sky'];
+  if ([1, 2, 3].includes(code)) return ['⛅', lang === 'hi' ? 'हल्के बादल' : 'Partly Cloudy'];
+  if ([45, 48].includes(code)) return ['🌫️', lang === 'hi' ? 'कोहरा / धुंध' : 'Foggy'];
+  if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return ['🌧️', lang === 'hi' ? 'बारिश — चाय-पकौड़ा मौसम!' : 'Rain — Chai & Pakoda Weather!'];
+  if ([95, 96, 99].includes(code)) return ['⛈️', lang === 'hi' ? 'आंधी-तूफ़ान' : 'Thunderstorm'];
+  return ['🌤️', lang === 'hi' ? 'सुहावना मौसम' : 'Pleasant Weather'];
 }
 
 async function loadWeather() {
   try {
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=26.47&longitude=81.11&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Asia%2FKolkata&forecast_days=5';
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=26.47&longitude=81.11&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Asia%2FKolkata&forecast_days=5';
     const res = await fetch(url);
     if (!res.ok) return;
     const data = await res.json();
@@ -228,15 +392,15 @@ async function loadWeather() {
     const [ico, desc] = wmoToInfo(cur.weather_code);
     document.getElementById('wIcon').textContent = ico;
     document.getElementById('wTemp').textContent = `${Math.round(cur.temperature_2m)}°C`;
-    document.getElementById('wDesc').textContent = `बछरावाँ • ${desc}`;
+    document.getElementById('wDesc').textContent = `${lang === 'hi' ? 'बछरावाँ' : 'Bachhrawan'} • ${desc}`;
   } catch {
-    document.getElementById('wDesc').textContent = 'बछरावाँ लाइव मौसम';
+    document.getElementById('wDesc').textContent = t('weatherLoading');
   }
 }
 
 window.openWeatherSheet = function() {
   if (!weatherCache) {
-    showToast('मौसम डेटा लोड हो रहा है...');
+    showToast(t('weatherLoading'));
     return;
   }
   const cur = weatherCache.current;
@@ -255,16 +419,16 @@ window.openWeatherSheet = function() {
   window.openSheet(`
     <div style="text-align:center;margin-bottom:14px;">
       <div style="font-size:48px;">${ico}</div>
-      <div class="display-font" style="font-size:26px;color:#231812;font-weight:800;">बछरावाँ लाइव मौसम</div>
+      <div class="display-font" style="font-size:24px;color:#231812;font-weight:800;">${lang === 'hi' ? 'बछरावाँ लाइव मौसम' : 'Bachhrawan Live Weather'}</div>
       <div style="font-size:36px;font-weight:800;color:#d35400;">${Math.round(cur.temperature_2m)}°C</div>
-      <div style="font-size:13px;color:#0369a1;font-weight:600;">${desc} • महसूस: ${Math.round(cur.apparent_temperature)}°C</div>
+      <div style="font-size:13px;color:#0369a1;font-weight:600;">${desc} • ${lang === 'hi' ? 'महसूस' : 'Feels like'}: ${Math.round(cur.apparent_temperature)}°C</div>
       <div style="display:flex;justify-content:center;gap:16px;margin-top:10px;font-size:12px;color:#6e5e54;">
-        <span>💧 नमी: ${cur.relative_humidity_2m}%</span>
-        <span>💨 हवा: ${cur.wind_speed_10m} km/h</span>
+        <span>💧 ${lang === 'hi' ? 'नमी' : 'Humidity'}: ${cur.relative_humidity_2m}%</span>
+        <span>💨 ${lang === 'hi' ? 'हवा' : 'Wind'}: ${cur.wind_speed_10m} km/h</span>
       </div>
     </div>
     <div class="card-3d" style="margin-bottom:0;">
-      <div style="font-weight:800;color:#d35400;margin-bottom:6px;">आगामी 5 दिन</div>
+      <div style="font-weight:800;color:#d35400;margin-bottom:6px;">${lang === 'hi' ? 'आगामी 5 दिन' : 'Next 5 Days'}</div>
       ${daysHtml}
     </div>
   `);
@@ -295,7 +459,7 @@ window.shareShayari = function() {
 function renderBaatein() {
   const row = document.getElementById('baateinRow');
   if (!row) return;
-  row.innerHTML = `
+  row.innerHTML = lang === 'hi' ? `
     <div class="card-3d h-card">
       <div style="font-size:11px;color:#d35400;font-weight:700;">📢 बछरावाँ की बातें</div>
       <div class="display-font" style="font-size:18px;margin:4px 0;color:#231812;">जल्द नई बातें आएंगी</div>
@@ -305,6 +469,17 @@ function renderBaatein() {
       <div style="font-size:11px;color:#27ae60;font-weight:700;">☕ सुबह की खासियत</div>
       <div class="display-font" style="font-size:18px;margin:4px 0;color:#231812;">सुबह 8 से 1 — गेंद पकौड़ा</div>
       <div style="font-size:12px;color:#6e5e54;line-height:1.45;">लालगंज रोड, बछरावाँ में हर सुबह ताज़ा कुल्हड़ चाय के साथ गरमा-गरम गेंद पकौड़ा।</div>
+    </div>
+  ` : `
+    <div class="card-3d h-card">
+      <div style="font-size:11px;color:#d35400;font-weight:700;">📢 Local Stories</div>
+      <div class="display-font" style="font-size:18px;margin:4px 0;color:#231812;">New updates coming soon</div>
+      <div style="font-size:12px;color:#6e5e54;line-height:1.45;">Local fairs, festivals, and Bachhrawan community news will appear here.</div>
+    </div>
+    <div class="card-3d h-card">
+      <div style="font-size:11px;color:#27ae60;font-weight:700;">☕ Morning Special</div>
+      <div class="display-font" style="font-size:18px;margin:4px 0;color:#231812;">8 AM to 1 PM — Gend Pakoda</div>
+      <div style="font-size:12px;color:#6e5e54;line-height:1.45;">Fresh Kulhad Chai & hot Gend Pakoda every morning at Lalganj Road, Bachhrawan.</div>
     </div>
   `;
 }
@@ -328,7 +503,7 @@ window.refreshMenus = async function(force) {
   }
   const container = document.getElementById('menuContainer');
   if (container && !liveMenuRows) {
-    container.innerHTML = '<div class="card-3d" style="text-align:center;color:#6e5e54;">Google Sheet से ताज़ा मेनू लोड हो रहा है...</div>';
+    container.innerHTML = `<div class="card-3d" style="text-align:center;color:#6e5e54;">${lang === 'hi' ? 'मेनू लोड हो रहा है...' : 'Loading menu...'}</div>`;
   }
   try {
     const [r1, r2] = await Promise.all([
@@ -338,7 +513,7 @@ window.refreshMenus = async function(force) {
     liveMenuRows = r1 ? parseCSV(r1) : [];
     dailyMenuRows = r2 ? parseCSV(r2) : [];
     const ist = getISTNow();
-    document.getElementById('menuLastSync').textContent = `आख़िरी बार देखा: ${formatTime24(ist)} IST`;
+    document.getElementById('menuLastSync').textContent = `${t('lastSeen')}: ${formatTime24(ist)} IST`;
   } catch {
     if (!liveMenuRows) liveMenuRows = [];
     if (!dailyMenuRows) dailyMenuRows = [];
@@ -351,7 +526,7 @@ function renderMenuView() {
   if (!container) return;
   if (menuMode === 'live') {
     if (!liveMenuRows || liveMenuRows.length === 0) {
-      container.innerHTML = '<div class="card-3d" style="text-align:center;">अभी लाइव मेनू उपलब्ध नहीं है — कृपया दुकान पर कन्फ़र्म करें।</div>';
+      container.innerHTML = `<div class="card-3d" style="text-align:center;">${lang === 'hi' ? 'अभी लाइव मेनू उपलब्ध नहीं है — कृपया दुकान पर कन्फ़र्म करें।' : 'Live menu unavailable — please confirm at the shop.'}</div>`;
       return;
     }
     const ist = getISTNow();
@@ -365,7 +540,7 @@ function renderMenuView() {
       const tillM = hhmmToMins(r['kab tak'] || r['available till'] || r.till || '');
       const item = {
         name,
-        time: [r['kab se'], r['kab tak'] || r['available till']].filter(Boolean).join(' – ') || 'आज',
+        time: [r['kab se'], r['kab tak'] || r['available till']].filter(Boolean).join(' – ') || (lang === 'hi' ? 'आज' : 'Today'),
         note: r.note || ''
       };
       if (st.includes('khatam') || st.includes('sold') || (tillM !== null && nowM > tillM)) {
@@ -397,46 +572,62 @@ function renderMenuView() {
         </div>`;
     };
     container.innerHTML =
-      renderSec('🟢 अभी मिल रहा है', 'Available', groups.available) +
-      renderSec('🔥 बन रहा है', 'Cooking', groups.making) +
-      renderSec('⏳ आगे मिलेगा', 'Upcoming', groups.upcoming) +
-      renderSec('🔴 खत्म / समय पूरा', 'Ended', groups.ended) ||
-      '<div class="card-3d" style="text-align:center;">आज के लिए कोई आइटम नहीं मिला।</div>';
+      renderSec(lang === 'hi' ? '🟢 अभी मिल रहा है' : '🟢 Available Now', 'Available', groups.available) +
+      renderSec(lang === 'hi' ? '🔥 बन रहा है' : '🔥 Being Prepared', 'Cooking', groups.making) +
+      renderSec(lang === 'hi' ? '⏳ आगे मिलेगा' : '⏳ Upcoming', 'Upcoming', groups.upcoming) +
+      renderSec(lang === 'hi' ? '🔴 खत्म / समय पूरा' : '🔴 Sold Out / Ended', 'Ended', groups.ended) ||
+      `<div class="card-3d" style="text-align:center;">${lang === 'hi' ? 'आज के लिए कोई आइटम नहीं मिला।' : 'No items found for today.'}</div>`;
   } else {
     if (!dailyMenuRows || !dailyMenuRows.length) {
-      container.innerHTML = '<div class="card-3d" style="text-align:center;">डेली स्पेशल मेनू लोड नहीं हो सका।</div>';
+      container.innerHTML = `<div class="card-3d" style="text-align:center;">${lang === 'hi' ? 'डेली स्पेशल मेनू लोड नहीं हो सका।' : 'Could not load daily special menu.'}</div>`;
       return;
     }
     container.innerHTML = dailyMenuRows.map(r => `
       <div class="card-3d" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
-          <div style="font-weight:800;font-size:15px;color:#231812;">${esc(r.item || r.name || 'स्पेशल आइटम')}</div>
-          <div style="font-size:12px;color:#6e5e54;">${esc(r.category || r.time || r.note || 'बछरावाँ स्पेशल')}</div>
+          <div style="font-weight:800;font-size:15px;color:#231812;">${esc(r.item || r.name || 'Special Item')}</div>
+          <div style="font-size:12px;color:#6e5e54;">${esc(r.category || r.time || r.note || 'Bachhrawan Special')}</div>
         </div>
-        <span class="live-pill live-pill-light" style="font-size:11px;">${esc(r.status || 'उपलब्ध')}</span>
+        <span class="live-pill live-pill-light" style="font-size:11px;">${esc(r.status || 'Available')}</span>
       </div>`).join('');
   }
 }
 
-// ---------- Shop & Cart ----------
+// ---------- Full 16-Product Shop (from shop.html) ----------
 const SHOP_PRODUCTS = [
-  { id: 'kulhad-chai', name: 'ताज़ा कुल्हड़ चाय', cat: 'चाय', emoji: '☕', time: 'सुबह 5:00 – रात 8:30' },
-  { id: 'gend-pakoda', name: 'गेंद पकौड़ा (स्पेशल)', cat: 'नाश्ता', emoji: '🥟', time: 'सुबह 8:00 – दोपहर 1:00' },
-  { id: 'samosa', name: 'खस्ता समोसा', cat: 'नाश्ता', emoji: '🔺', time: 'पूरे दिन' },
-  { id: 'bread-pakoda', name: 'ब्रेड पकौड़ा', cat: 'नाश्ता', emoji: '🥪', time: 'सुबह और शाम' },
-  { id: 'jalebi', name: 'गरमा-गरम जलेबी', cat: 'मिठाई', emoji: '🥨', time: 'ताज़ा' },
-  { id: 'laddu', name: 'देसी घी लड्डू', cat: 'मिठाई', emoji: '🟡', time: 'ताज़ा पैक' },
-  { id: 'barfi', name: 'खोया बर्फी', cat: 'मिठाई', emoji: '🍮', time: 'ताज़ा पैक' },
-  { id: 'momos', name: 'वेज मोमोज़', cat: 'फ़ास्ट फ़ूड', emoji: '🥟', time: 'दोपहर 2:00 से' },
-  { id: 'chowmein', name: 'देसी चाऊमीन', cat: 'फ़ास्ट फ़ूड', emoji: '🍜', time: 'दोपहर 2:00 से' },
-  { id: 'spring-roll', name: 'क्रिस्पी स्प्रिंग रोल', cat: 'फ़ास्ट फ़ूड', emoji: '🌯', time: 'दोपहर 2:00 से' }
+  { id: 1, name: 'Masala Samosa', category: 'Snacks', price: 15, unit: 'Per Piece', desc: 'Crispy khasta patti aur masaledar aaloo-matar.', img: 'https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=400' },
+  { id: 2, name: 'Desi Mix Pakode', category: 'Snacks', price: 40, unit: 'Per Plate', desc: 'Besan, hari mirch aur adrak ke kurkure pakode.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' },
+  { id: 3, name: 'Khasta Namak Pare', category: 'Snacks', price: 40, unit: '250g Pack', desc: 'Ajwain aur kalonji ke tadke wale crispy namak pare.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' },
+  { id: 4, name: 'Kachori Sabzi', category: 'Snacks', price: 35, unit: '2 Pcs Plate', desc: 'Garma garam khasta kachori, rasedar sabzi ke saath.', img: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=400' },
+  { id: 5, name: 'Desi Ghee Boondi Ladoo', category: 'Sweets', price: 450, unit: '1 Kg Box', desc: '100% shuddh desi ghee, kaju aur elaichi.', img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400' },
+  { id: 6, name: 'Kesar Gulab Jamun', category: 'Sweets', price: 320, unit: '1 Kg Pack', desc: 'Naram khoye ke gulab jamun, kesar chashni me.', img: 'https://images.unsplash.com/photo-1666190092159-3171cf0fbb12?auto=format&fit=crop&w=400' },
+  { id: 7, name: 'Shahi Besan Ladoo', category: 'Sweets', price: 420, unit: '1 Kg Box', desc: 'Daanedaar bhuna besan aur desi ghee.', img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400' },
+  { id: 8, name: 'Milk Barfi (Kalakand)', category: 'Sweets', price: 480, unit: '1 Kg Box', desc: 'Taaze doodh se bana malai-daar kalakand.', img: 'https://images.unsplash.com/photo-1615837136007-701de6015cfb?auto=format&fit=crop&w=400' },
+  { id: 9, name: 'Desi Veg Chowmein', category: 'Fast Food', price: 60, unit: 'Full Plate', desc: 'Shimla mirch, patta gobhi aur desi masale.', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=400' },
+  { id: 10, name: 'Paneer Chilli Dry', category: 'Fast Food', price: 110, unit: 'Full Plate', desc: 'Fresh paneer cubes aur spicy garlic sauce.', img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=400' },
+  { id: 11, name: 'Desi Masala Burger', category: 'Fast Food', price: 45, unit: 'Per Piece', desc: 'Crispy aaloo tikki aur khas hari chutney.', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400' },
+  { id: 12, name: 'Veg Manchurian', category: 'Fast Food', price: 80, unit: 'Full Plate', desc: 'Crispy veg balls, chatpati desi gravy ke saath.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=400' },
+  { id: 13, name: 'Shahi Tyohar Gift Box', category: 'Gift Boxes', price: 650, unit: '1.2 Kg Box', desc: 'Desi ghee ladoo, barfi aur namkeen gift box.', img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400' },
+  { id: 14, name: 'Family Evening Combo', category: 'Gift Boxes', price: 240, unit: '4 Person Pack', desc: '4 Samosa, 2 Plate Pakode aur Namak Pare.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' },
+  { id: 15, name: 'Dry Fruit Kaju Box', category: 'Gift Boxes', price: 850, unit: '1 Kg Box', desc: 'Kaju katli aur roasted dry fruits pack.', img: 'https://images.unsplash.com/photo-1615837136007-701de6015cfb?auto=format&fit=crop&w=400' },
+  { id: 16, name: 'Masala Sev Bhujia', category: 'Snacks', price: 90, unit: '500g Pack', desc: 'Bikaneri style chatpati besan sev bhujia.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' }
 ];
-let activeCat = 'सभी';
+let activeCat = 'All';
+let shopPage = 1;
+const SHOP_PER_PAGE = 6;
 let cart = JSON.parse(localStorage.getItem('bs_app_cart') || '{}');
 
 function saveCart() {
   localStorage.setItem('bs_app_cart', JSON.stringify(cart));
-  const totalQty = Object.values(cart).reduce((a, b) => a + b, 0);
+  let totalQty = 0;
+  let totalRs = 0;
+  Object.entries(cart).forEach(([id, qty]) => {
+    const p = SHOP_PRODUCTS.find(x => String(x.id) === String(id));
+    if (p && qty > 0) {
+      totalQty += qty;
+      totalRs += p.price * qty;
+    }
+  });
   const badge = document.getElementById('bagDockBadge');
   const bar = document.getElementById('floatingBagBar');
   const sum = document.getElementById('bagSummaryText');
@@ -445,93 +636,144 @@ function saveCart() {
     badge.classList.toggle('show', totalQty > 0);
   }
   if (bar && sum) {
-    sum.textContent = `🛍️ ${totalQty} आइटम बैग में`;
+    sum.textContent = `🛍️ ${totalQty} ${lang === 'hi' ? 'आइटम' : 'Items'} • ₹${totalRs}`;
     bar.classList.toggle('show', totalQty > 0);
   }
 }
 
 window.setShopCat = function(cat) {
   activeCat = cat;
+  shopPage = 1;
+  window.renderShop();
+};
+
+window.setShopPage = function(p) {
+  shopPage = p;
   window.renderShop();
 };
 
 window.addToCart = function(id, delta) {
-  const next = (cart[id] || 0) + delta;
-  if (next <= 0) delete cart[id];
-  else cart[id] = next;
+  const key = String(id);
+  const next = (cart[key] || 0) + delta;
+  if (next <= 0) delete cart[key];
+  else cart[key] = next;
   saveCart();
   window.renderShop();
-  if (delta > 0) showToast('बैग में जोड़ा गया ✅');
+  if (delta > 0) showToast(t('addedToast'));
 };
 
 window.renderShop = function() {
-  const cats = ['सभी', 'चाय', 'नाश्ता', 'मिठाई', 'फ़ास्ट फ़ूड'];
+  const cats = ['All', 'Snacks', 'Sweets', 'Fast Food', 'Gift Boxes'];
   const catsEl = document.getElementById('shopCats');
   if (catsEl) {
     catsEl.innerHTML = cats.map(c => `<button class="filter-chip ${activeCat === c ? 'active' : ''}" onclick="window.setShopCat('${c}')">${c}</button>`).join('');
   }
-  const q = (document.getElementById('shopSearchInput')?.value || '').toLowerCase();
-  const filtered = SHOP_PRODUCTS.filter(p => (activeCat === 'सभी' || p.cat === activeCat) && (!q || p.name.toLowerCase().includes(q)));
+  const q = (document.getElementById('shopSearchInput')?.value || '').trim().toLowerCase();
+  const sort = document.getElementById('shopSortSelect')?.value || 'default';
+  let filtered = SHOP_PRODUCTS.filter(p => (activeCat === 'All' || p.category === activeCat) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
+  if (sort === 'low') filtered = [...filtered].sort((a, b) => a.price - b.price);
+  if (sort === 'high') filtered = [...filtered].sort((a, b) => b.price - a.price);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / SHOP_PER_PAGE));
+  if (shopPage > totalPages) shopPage = 1;
+  const slice = filtered.slice((shopPage - 1) * SHOP_PER_PAGE, shopPage * SHOP_PER_PAGE);
+
   const grid = document.getElementById('shopGrid');
-  if (!grid) return;
-  grid.innerHTML = filtered.map(p => {
-    const qty = cart[p.id] || 0;
-    return `
-      <div class="card-3d product-card">
-        <div>
-          <div class="product-emoji">${p.emoji}</div>
-          <div class="product-name" style="margin-top:8px;">${esc(p.name)}</div>
-          <div class="product-meta">${esc(p.time)}</div>
-        </div>
-        ${qty === 0
-          ? `<button class="btn-3d btn-gold" style="width:100%;padding:8px;font-size:12px;" onclick="window.addToCart('${p.id}', 1)">+ बैग में जोड़ें</button>`
-          : `<div style="display:flex;align-items:center;justify-content:space-between;background:#fff3e6;border:1px solid #f5d0a9;border-radius:12px;padding:4px 8px;">
-              <button class="chip-btn" style="padding:2px 9px;" onclick="window.addToCart('${p.id}', -1)">−</button>
-              <strong style="color:#d35400;">${qty}</strong>
-              <button class="chip-btn" style="padding:2px 9px;" onclick="window.addToCart('${p.id}', 1)">+</button>
-            </div>`
-        }
-      </div>`;
-  }).join('');
+  if (grid) {
+    grid.innerHTML = slice.map(p => {
+      const qty = cart[String(p.id)] || 0;
+      return `
+        <div class="card-3d product-card">
+          <div>
+            <div class="product-emoji">
+              <img class="product-img" src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'" />
+            </div>
+            <div class="product-name" style="margin-top:8px;">${esc(p.name)}</div>
+            <div class="product-meta">${esc(p.unit)}</div>
+            <div style="font-size:15px;font-weight:800;color:#d35400;margin-top:2px;">₹${p.price}</div>
+          </div>
+          ${qty === 0
+            ? `<button class="btn-3d btn-gold" style="width:100%;padding:8px;font-size:12px;" onclick="window.addToCart(${p.id}, 1)">${t('addBag')}</button>`
+            : `<div style="display:flex;align-items:center;justify-content:space-between;background:#fff3e6;border:1px solid #f5d0a9;border-radius:12px;padding:4px 8px;">
+                <button class="chip-btn" style="padding:2px 9px;" onclick="window.addToCart(${p.id}, -1)">−</button>
+                <strong style="color:#d35400;">${qty}</strong>
+                <button class="chip-btn" style="padding:2px 9px;" onclick="window.addToCart(${p.id}, 1)">+</button>
+              </div>`
+          }
+        </div>`;
+    }).join('');
+  }
+
+  const pag = document.getElementById('shopPagination');
+  if (pag) {
+    pag.innerHTML = totalPages > 1 ? `
+      <button class="btn-3d btn-ghost" ${shopPage <= 1 ? 'disabled style="opacity:0.4;"' : ''} onclick="window.setShopPage(${shopPage - 1})">${t('prevBtn')}</button>
+      <button class="btn-3d btn-ghost" ${shopPage >= totalPages ? 'disabled style="opacity:0.4;"' : ''} onclick="window.setShopPage(${shopPage + 1})">${t('nextBtn')}</button>
+    ` : '';
+  }
 };
 
 window.openCartSheet = function() {
+  let totalRs = 0;
   const items = Object.entries(cart).map(([id, qty]) => {
-    const p = SHOP_PRODUCTS.find(x => x.id === id);
-    return p ? { ...p, qty } : null;
+    const p = SHOP_PRODUCTS.find(x => String(x.id) === String(id));
+    if (!p || qty <= 0) return null;
+    totalRs += p.price * qty;
+    return { ...p, qty };
   }).filter(Boolean);
   if (!items.length) {
-    showToast('आपका बैग खाली है');
+    showToast(lang === 'hi' ? 'आपका बैग खाली है' : 'Your bag is empty');
     return;
   }
+  const upiUrl = `upi://pay?pa=${encodeURIComponent(BUSINESS.upiId)}&pn=${encodeURIComponent(BUSINESS.upiName)}&am=${totalRs}&cu=INR`;
   window.openSheet(`
-    <div class="display-font" style="font-size:22px;color:#231812;font-weight:800;margin-bottom:10px;">आपका ऑर्डर बैग 🛍️</div>
+    <div class="display-font" style="font-size:22px;color:#231812;font-weight:800;margin-bottom:10px;">${lang === 'hi' ? 'आपका ऑर्डर बैग 🛍️' : 'Your Order Bag 🛍️'}</div>
     ${items.map(i => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #ebdccb;">
-        <span>${i.emoji} ${esc(i.name)}</span>
-        <strong style="color:#d35400;">× ${i.qty}</strong>
+        <span>${esc(i.name)} (₹${i.price})</span>
+        <strong style="color:#d35400;">× ${i.qty} = ₹${i.price * i.qty}</strong>
       </div>`).join('')}
-    <div style="margin-top:12px;">
-      <input id="ordName" class="app-input" placeholder="आपका नाम" />
-      <input id="ordMode" class="app-input" placeholder="Pickup या Delivery (पता लिखें)" />
-      <input id="ordTime" class="app-input" placeholder="किस समय चाहिए? (जैसे 5:30 PM)" />
-      <div style="font-size:11px;color:#6e5e54;margin-bottom:10px;">नोट: रेट और उपलब्धता टीम के कन्फ़र्म करने पर पक्की होगी।</div>
-      <button class="btn-3d btn-wa" style="width:100%;" onclick="window.sendWhatsAppOrder()">📲 WhatsApp पर ऑर्डर कन्फ़र्म करें</button>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:16px;font-weight:800;">
+      <span>${lang === 'hi' ? 'कुल राशि' : 'Total Amount'}</span>
+      <span style="color:#27ae60;">₹${totalRs}</span>
+    </div>
+    <div style="margin-top:6px;">
+      <input id="ordName" class="app-input" placeholder="${lang === 'hi' ? 'आपका नाम' : 'Your Name'}" />
+      <input id="ordMode" class="app-input" placeholder="${lang === 'hi' ? 'Pickup या Delivery (पता लिखें)' : 'Pickup or Delivery (Enter Address)'}" />
+      <input id="ordTime" class="app-input" placeholder="${lang === 'hi' ? 'किस समय चाहिए? (जैसे 5:30 PM)' : 'Preferred Time (e.g. 5:30 PM)'}" />
+      <div class="btn-row">
+        <a class="btn-3d btn-gold" style="text-decoration:none;" href="${upiUrl}">💳 UPI Pay ₹${totalRs}</a>
+        <button class="btn-3d btn-wa" onclick="window.sendWhatsAppOrder(${totalRs})">📲 WhatsApp</button>
+      </div>
     </div>
   `);
 };
 
-window.sendWhatsAppOrder = function() {
-  const name = document.getElementById('ordName')?.value.trim() || 'ग्राहक';
+window.sendWhatsAppOrder = function(totalRs) {
+  const name = document.getElementById('ordName')?.value.trim() || 'Customer';
   const mode = document.getElementById('ordMode')?.value.trim() || 'Pickup';
-  const time = document.getElementById('ordTime')?.value.trim() || 'जल्द';
+  const time = document.getElementById('ordTime')?.value.trim() || 'Soon';
   const list = Object.entries(cart).map(([id, qty]) => {
-    const p = SHOP_PRODUCTS.find(x => x.id === id);
-    return p ? `• ${p.name} × ${qty}` : '';
+    const p = SHOP_PRODUCTS.find(x => String(x.id) === String(id));
+    return p ? `• ${p.name} × ${qty} (₹${p.price * qty})` : '';
   }).filter(Boolean).join('\n');
-  const msg = `नमस्ते Bachhrawan Swad!\nमेरा ऑर्डर अनुरोध:\nनाम: ${name}\nआइटम:\n${list}\nतरीका/पता: ${mode}\nसमय: ${time}\n\nकृपया रेट और उपलब्धता कन्फ़र्म करें।`;
+  const msg = `Namaste Bachhrawan Swad!\nOrder Request:\nName: ${name}\nItems:\n${list}\nTotal: ₹${totalRs}\nMode/Address: ${mode}\nTime: ${time}`;
   window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
   window.closeSheet();
+};
+
+// ---------- Wallet Recharge Sheet ----------
+window.openWalletSheet = function() {
+  const btns = BUSINESS.rechargeOptions.map(amt => {
+    const upi = `upi://pay?pa=${encodeURIComponent(BUSINESS.upiId)}&pn=${encodeURIComponent(BUSINESS.upiName)}&am=${amt}&cu=INR&tn=${encodeURIComponent('Chai Pass Recharge')}`;
+    return `<a href="${upi}" class="btn-3d btn-ghost" style="text-decoration:none;min-width:90px;">₹${amt}</a>`;
+  }).join('');
+  window.openSheet(`
+    <div class="display-font" style="font-size:22px;color:#231812;font-weight:800;margin-bottom:6px;">${lang === 'hi' ? 'चाय पास रिचार्ज 💳' : 'Chai Pass Recharge 💳'}</div>
+    <div style="font-size:12px;color:#27ae60;font-weight:700;margin-bottom:12px;">${lang === 'hi' ? `रिचार्ज पर ${BUSINESS.walletBonusPercent}% बोनस!` : `Get ${BUSINESS.walletBonusPercent}% bonus on recharge!`}</div>
+    <div class="btn-row">${btns}</div>
+    <div style="font-size:11px;color:#6e5e54;margin-top:12px;">UPI ID: <strong>${esc(BUSINESS.upiId)}</strong></div>
+  `);
 };
 
 // ---------- Fun Tab (Quiz & Wish Board) ----------
@@ -556,12 +798,20 @@ window.openWishTab = function() { window.switchTab('fun'); window.setFunMode('wi
 window.answerQuiz = function(optIdx) {
   if (optIdx === QUIZ_QS[quizIdx].ans) {
     quizScore++;
-    showToast('सही जवाब! 🎉 +1 पॉइंट');
+    showToast(lang === 'hi' ? 'सही जवाब! 🎉 +1 पॉइंट' : 'Correct! 🎉 +1 Point');
   } else {
-    showToast('ओह! अगली बार सही होगा ☕');
+    showToast(lang === 'hi' ? 'ओह! अगली बार सही होगा ☕' : 'Oops! Try the next one ☕');
   }
   quizIdx = (quizIdx + 1) % QUIZ_QS.length;
   renderFun();
+};
+
+window.sendWishWa = function() {
+  const n = document.getElementById('wishName')?.value.trim() || 'Bachhrawan Resident';
+  const m = document.getElementById('wishMsg')?.value.trim() || '';
+  if (!m) { showToast(lang === 'hi' ? 'अपना संदेश लिखें' : 'Please write a message'); return; }
+  const txt = `Bachhrawan Wish Board 💌\nName: ${n}\nMessage: ${m}`;
+  window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(txt)}`, '_blank');
 };
 
 async function renderFun() {
@@ -572,8 +822,8 @@ async function renderFun() {
     el.innerHTML = `
       <div class="card-3d">
         <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px;color:#d35400;font-weight:700;">
-          <span>सवाल ${quizIdx + 1}/${QUIZ_QS.length}</span>
-          <span>स्कोर: ${quizScore} 🏆</span>
+          <span>${lang === 'hi' ? 'सवाल' : 'Question'} ${quizIdx + 1}/${QUIZ_QS.length}</span>
+          <span>${lang === 'hi' ? 'स्कोर' : 'Score'}: ${quizScore} 🏆</span>
         </div>
         <div style="font-size:17px;font-weight:800;margin-bottom:14px;line-height:1.4;color:#231812;">${esc(q.q)}</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
@@ -581,26 +831,33 @@ async function renderFun() {
         </div>
       </div>`;
   } else {
-    el.innerHTML = '<div class="card-3d" style="text-align:center;color:#6e5e54;">बछरावाँ विश बोर्ड लोड हो रहा है...</div>';
+    const formHtml = `
+      <div class="card-3d">
+        <div style="font-weight:800;color:#d35400;margin-bottom:8px;">${lang === 'hi' ? 'अपनी बात / शुभकामना भेजें 💌' : 'Send Your Wish 💌'}</div>
+        <input id="wishName" class="app-input" placeholder="${lang === 'hi' ? 'आपका नाम' : 'Your Name'}" />
+        <input id="wishMsg" class="app-input" placeholder="${lang === 'hi' ? 'अपना संदेश लिखें...' : 'Write your message...'}" />
+        <button class="btn-3d btn-wa" style="width:100%;" onclick="window.sendWishWa()">📲 ${lang === 'hi' ? 'बोर्ड पर भेजें' : 'Send to Board'}</button>
+      </div>`;
+    el.innerHTML = formHtml + `<div class="card-3d" style="text-align:center;color:#6e5e54;">${lang === 'hi' ? 'शुभकामनाएँ लोड हो रही हैं...' : 'Loading wishes...'}</div>`;
     try {
       const res = await fetch(WISH_BOARD_SHEET_URL + '&t=' + Date.now());
       const rows = res.ok ? parseCSV(await res.text()) : [];
       if (!rows.length) {
-        el.innerHTML = '<div class="card-3d" style="text-align:center;">जल्द नई शुभकामनाएँ दिखेंगी 💌</div>';
+        el.innerHTML = formHtml + `<div class="card-3d" style="text-align:center;">${lang === 'hi' ? 'जल्द नई शुभकामनाएँ दिखेंगी 💌' : 'New wishes coming soon 💌'}</div>`;
         return;
       }
-      el.innerHTML = rows.slice(0, 12).map(r => `
+      el.innerHTML = formHtml + rows.slice(0, 12).map(r => `
         <div class="card-3d">
-          <div style="font-weight:800;color:#d35400;">${esc(r.name || r.naam || 'बछरावाँवासी')}</div>
+          <div style="font-weight:800;color:#d35400;">${esc(r.name || r.naam || 'Bachhrawan')}</div>
           <div style="font-size:13px;color:#231812;margin-top:4px;line-height:1.5;">${esc(r.wish || r.message || r.sandesh || '')}</div>
         </div>`).join('');
     } catch {
-      el.innerHTML = '<div class="card-3d" style="text-align:center;">विश बोर्ड लोड नहीं हो सका।</div>';
+      el.innerHTML = formHtml;
     }
   }
 }
 
-// ---------- Account Tab (In-App Firebase Auth + Orders + Chai Pass) ----------
+// ---------- Account Tab (Dual Auth: Email/Password + Google + Chai Pass + Orders) ----------
 let currentUser = null;
 let userOrders = [];
 let ordersPage = 0;
@@ -611,23 +868,39 @@ window.setAuthMode = function(mode) {
   renderAccount();
 };
 
+window.handleGoogleLogin = async function() {
+  const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (isNative) {
+    showToast(lang === 'hi'
+      ? 'APK में Google लॉगिन के लिए SHA-1 ज़रूरी है — अभी ईमेल व पासवर्ड से लॉगिन करें!'
+      : 'Native Google login needs SHA-1 in Firebase Console — please use Email & Password above!');
+    return;
+  }
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+    showToast(lang === 'hi' ? 'Google लॉगिन सफल! ❤️' : 'Google login successful! ❤️');
+  } catch (e) {
+    showToast((e && e.message) || 'Google login failed');
+  }
+};
+
 window.handleEmailLogin = async function() {
   const email = (document.getElementById('authEmail')?.value || '').trim();
   const pass = document.getElementById('authPass')?.value || '';
   if (!email || !pass) {
-    showToast('ईमेल और पासवर्ड दोनों भरें');
+    showToast(lang === 'hi' ? 'ईमेल और पासवर्ड दोनों भरें' : 'Enter both email and password');
     return;
   }
   try {
-    showToast('लॉगिन हो रहा है...');
+    showToast(lang === 'hi' ? 'लॉगिन हो रहा है...' : 'Logging in...');
     await signInWithEmailAndPassword(auth, email, pass);
-    showToast('लॉगिन सफल! स्वागत है ❤️');
+    showToast(lang === 'hi' ? 'लॉगिन सफल! स्वागत है ❤️' : 'Welcome back! ❤️');
   } catch (e) {
     const code = e?.code || '';
     if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-      showToast('ईमेल या पासवर्ड गलत है');
+      showToast(lang === 'hi' ? 'ईमेल या पासवर्ड गलत है' : 'Invalid email or password');
     } else {
-      showToast('लॉगिन त्रुटि: ' + (e.message || 'पुनः प्रयास करें'));
+      showToast((e && e.message) || 'Login error');
     }
   }
 };
@@ -637,11 +910,11 @@ window.handleEmailRegister = async function() {
   const email = (document.getElementById('authEmail')?.value || '').trim();
   const pass = document.getElementById('authPass')?.value || '';
   if (!name || !email || pass.length < 6) {
-    showToast('नाम, ईमेल और कम से कम 6 अक्षर का पासवर्ड भरें');
+    showToast(lang === 'hi' ? 'नाम, ईमेल और कम से कम 6 अक्षर का पासवर्ड भरें' : 'Enter name, email & 6+ char password');
     return;
   }
   try {
-    showToast('खाता बन रहा है...');
+    showToast(lang === 'hi' ? 'खाता बन रहा है...' : 'Creating account...');
     const cred = await createUserWithEmailAndPassword(auth, email, pass);
     await updateProfile(cred.user, { displayName: name });
     await setDoc(doc(db, 'users', cred.user.uid), {
@@ -651,12 +924,12 @@ window.handleEmailRegister = async function() {
       walletBalance: 0,
       createdAt: serverTimestamp()
     }, { merge: true });
-    showToast('खाता बन गया! स्वागत है ❤️');
+    showToast(lang === 'hi' ? 'खाता बन गया! स्वागत है ❤️' : 'Account created! ❤️');
   } catch (e) {
     if (e?.code === 'auth/email-already-in-use') {
-      showToast('यह ईमेल पहले से रजिस्टर्ड है, लॉगिन करें');
+      showToast(lang === 'hi' ? 'यह ईमेल पहले से रजिस्टर्ड है, लॉगिन करें' : 'Email already registered, please login');
     } else {
-      showToast('रजिस्टर त्रुटि: ' + (e.message || 'पुनः प्रयास करें'));
+      showToast((e && e.message) || 'Register error');
     }
   }
 };
@@ -664,20 +937,20 @@ window.handleEmailRegister = async function() {
 window.handleForgotPass = async function() {
   const email = (document.getElementById('authEmail')?.value || '').trim();
   if (!email) {
-    showToast('पहले अपना ईमेल ऊपर लिखें');
+    showToast(lang === 'hi' ? 'पहले अपना ईमेल ऊपर लिखें' : 'Enter your email above first');
     return;
   }
   try {
     await sendPasswordResetEmail(auth, email);
-    showToast('पासवर्ड रीसेट लिंक ईमेल पर भेजा गया 📩');
+    showToast(lang === 'hi' ? 'पासवर्ड रीसेट लिंक ईमेल पर भेजा गया 📩' : 'Reset link sent to your email 📩');
   } catch (e) {
-    showToast('लिंक भेजने में त्रुटि: ' + (e.message || ''));
+    showToast((e && e.message) || 'Reset error');
   }
 };
 
 window.signOutUser = async function() {
   await signOut(auth);
-  showToast('लॉगआउट हो गया');
+  showToast(lang === 'hi' ? 'लॉगआउट हो गया' : 'Logged out');
 };
 
 window.setOrdersPage = function(p) {
@@ -695,47 +968,48 @@ function renderAccount() {
   if (!authCard || !ordersEl) return;
 
   if (!currentUser) {
-    if (nameEl) nameEl.textContent = 'मेहमान ग्राहक';
+    if (nameEl) nameEl.textContent = t('guestName');
     if (ptsEl) ptsEl.textContent = '0 ☕';
     if (walEl) walEl.textContent = '₹0';
-    if (cntEl) cntEl.textContent = '0 ऑर्डर';
+    if (cntEl) cntEl.textContent = '0';
     authCard.innerHTML = `
       <div class="segmented" style="margin-bottom:12px;">
-        <button class="seg-btn ${authTabMode === 'login' ? 'active' : ''}" onclick="window.setAuthMode('login')">लॉगिन करें</button>
-        <button class="seg-btn ${authTabMode === 'register' ? 'active' : ''}" onclick="window.setAuthMode('register')">नया खाता बनाएँ</button>
+        <button class="seg-btn ${authTabMode === 'login' ? 'active' : ''}" onclick="window.setAuthMode('login')">${t('loginTab')}</button>
+        <button class="seg-btn ${authTabMode === 'register' ? 'active' : ''}" onclick="window.setAuthMode('register')">${t('regTab')}</button>
       </div>
-      ${authTabMode === 'register' ? '<input id="regName" class="app-input" type="text" placeholder="आपका पूरा नाम" />' : ''}
-      <input id="authEmail" class="app-input" type="email" placeholder="ईमेल पता (name@example.com)" />
-      <input id="authPass" class="app-input" type="password" placeholder="पासवर्ड (कम से कम 6 अक्षर)" />
+      ${authTabMode === 'register' ? `<input id="regName" class="app-input" type="text" placeholder="${lang === 'hi' ? 'आपका पूरा नाम' : 'Full Name'}" />` : ''}
+      <input id="authEmail" class="app-input" type="email" placeholder="${lang === 'hi' ? 'ईमेल पता (name@example.com)' : 'Email Address'}" />
+      <input id="authPass" class="app-input" type="password" placeholder="${lang === 'hi' ? 'पासवर्ड (6+ अक्षर)' : 'Password (6+ chars)'}" />
       ${authTabMode === 'login'
-        ? `<button class="btn-3d btn-gold" style="width:100%;" onclick="window.handleEmailLogin()">🔐 ऐप में लॉगिन करें</button>
+        ? `<button class="btn-3d btn-gold" style="width:100%;" onclick="window.handleEmailLogin()">${t('loginBtn')}</button>
+           <button class="btn-3d btn-google" style="width:100%;margin-top:8px;" onclick="window.handleGoogleLogin()">${t('googleBtn')}</button>
            <div style="text-align:center;margin-top:10px;">
-             <button style="background:none;border:none;color:#d35400;font-size:12px;font-weight:700;cursor:pointer;" onclick="window.handleForgotPass()">पासवर्ड भूल गए?</button>
+             <button style="background:none;border:none;color:#d35400;font-size:12px;font-weight:700;cursor:pointer;" onclick="window.handleForgotPass()">${t('forgotBtn')}</button>
            </div>`
-        : `<button class="btn-3d btn-gold" style="width:100%;" onclick="window.handleEmailRegister()">✨ नया खाता बनाएँ</button>`
+        : `<button class="btn-3d btn-gold" style="width:100%;" onclick="window.handleEmailRegister()">${t('regBtn')}</button>`
       }
     `;
-    ordersEl.innerHTML = '<div class="card-3d" style="text-align:center;color:#6e5e54;">ऑर्डर देखने के लिए कृपया ऊपर लॉगिन करें।</div>';
+    ordersEl.innerHTML = `<div class="card-3d" style="text-align:center;color:#6e5e54;">${t('ordersLoginMsg')}</div>`;
     return;
   }
 
-  if (nameEl) nameEl.textContent = currentUser.displayName || currentUser.email || 'ग्राहक';
+  if (nameEl) nameEl.textContent = currentUser.displayName || currentUser.email || 'Customer';
   authCard.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <div style="display:flex;align-items:center;gap:10px;">
         <img src="${esc(currentUser.photoURL || 'logo.png')}" style="width:44px;height:44px;border-radius:999px;object-fit:cover;border:1.5px solid #c59b27;" />
         <div>
-          <div style="font-weight:800;color:#231812;">${esc(currentUser.displayName || 'ग्राहक')}</div>
+          <div style="font-weight:800;color:#231812;">${esc(currentUser.displayName || 'Customer')}</div>
           <div style="font-size:11px;color:#6e5e54;">${esc(currentUser.email || '')}</div>
         </div>
       </div>
-      <button class="chip-btn" onclick="window.signOutUser()">लॉगआउट</button>
+      <button class="chip-btn" onclick="window.signOutUser()">${t('logoutBtn')}</button>
     </div>
   `;
 
-  if (cntEl) cntEl.textContent = `${userOrders.length} ऑर्डर`;
+  if (cntEl) cntEl.textContent = `${userOrders.length}`;
   if (!userOrders.length) {
-    ordersEl.innerHTML = '<div class="card-3d" style="text-align:center;color:#6e5e54;">अभी तक कोई ऑर्डर नहीं मिला।</div>';
+    ordersEl.innerHTML = `<div class="card-3d" style="text-align:center;color:#6e5e54;">${t('noOrdersMsg')}</div>`;
     return;
   }
 
@@ -747,24 +1021,24 @@ function renderAccount() {
   ordersEl.innerHTML = slice.map(o => `
     <div class="card-3d">
       <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-        <strong style="color:#d35400;">ऑर्डर #${esc(o.id.slice(0, 6))}</strong>
+        <strong style="color:#d35400;">#${esc(o.id.slice(0, 6))}</strong>
         <span class="live-pill live-pill-light" style="font-size:10px;">${esc(o.status || 'Confirmed')}</span>
       </div>
-      <div style="font-size:13px;color:#231812;">${esc(o.itemSummary || o.itemsText || 'Bachhrawan Swad ऑर्डर')}</div>
+      <div style="font-size:13px;color:#231812;">${esc(o.itemSummary || o.itemsText || 'Bachhrawan Swad Order')}</div>
       <div style="font-size:11px;color:#6e5e54;margin-top:4px;">${esc(o.dateText || '')}</div>
     </div>`).join('') + (totalPages > 1 ? `
     <div class="btn-row" style="margin-top:8px;">
-      <button class="btn-3d btn-ghost" ${ordersPage === 0 ? 'disabled style="opacity:0.4;"' : ''} onclick="window.setOrdersPage(${ordersPage - 1})">◀ पिछला</button>
-      <button class="btn-3d btn-ghost" ${ordersPage >= totalPages - 1 ? 'disabled style="opacity:0.4;"' : ''} onclick="window.setOrdersPage(${ordersPage + 1})">अगला ▶</button>
+      <button class="btn-3d btn-ghost" ${ordersPage === 0 ? 'disabled style="opacity:0.4;"' : ''} onclick="window.setOrdersPage(${ordersPage - 1})">${t('prevBtn')}</button>
+      <button class="btn-3d btn-ghost" ${ordersPage >= totalPages - 1 ? 'disabled style="opacity:0.4;"' : ''} onclick="window.setOrdersPage(${ordersPage + 1})">${t('nextBtn')}</button>
     </div>` : '');
 }
 
 window.openTrackSheet = function() {
   window.openSheet(`
-    <div class="display-font" style="font-size:22px;color:#231812;font-weight:800;margin-bottom:8px;">ऑर्डर ट्रैक करें 📦</div>
-    <div style="font-size:12px;color:#6e5e54;margin-bottom:10px;">अपना ऑर्डर ID डालें या खाता टैब में लॉगिन करके सभी ऑर्डर देखें।</div>
-    <input id="trackIdInp" class="app-input" placeholder="ऑर्डर ID दर्ज करें..." />
-    <button class="btn-3d btn-gold" style="width:100%;" onclick="window.switchTab('account');window.closeSheet();">मेरे ऑर्डर्स देखें</button>
+    <div class="display-font" style="font-size:22px;color:#231812;font-weight:800;margin-bottom:8px;">${lang === 'hi' ? 'ऑर्डर ट्रैक करें 📦' : 'Track Order 📦'}</div>
+    <div style="font-size:12px;color:#6e5e54;margin-bottom:10px;">${lang === 'hi' ? 'अपना ऑर्डर ID डालें या खाता टैब में लॉगिन करके सभी ऑर्डर देखें।' : 'Enter your Order ID or login to Account tab to view all orders.'}</div>
+    <input id="trackIdInp" class="app-input" placeholder="${lang === 'hi' ? 'ऑर्डर ID दर्ज करें...' : 'Enter Order ID...'}" />
+    <button class="btn-3d btn-gold" style="width:100%;" onclick="window.switchTab('account');window.closeSheet();">${lang === 'hi' ? 'मेरे ऑर्डर्स देखें' : 'View My Orders'}</button>
   `);
 };
 
@@ -800,11 +1074,9 @@ onAuthStateChanged(auth, async (user) => {
 
 // ---------- Boot ----------
 window.addEventListener('DOMContentLoaded', () => {
-  setTimeout(() => document.getElementById('splashScreen')?.classList.add('hide'), 1100);
+  setTimeout(() => document.getElementById('splashScreen')?.classList.add('hide'), 900);
   renderShayari();
-  renderBaatein();
-  saveCart();
-  updateClockAndStatus();
+  applyLang();
   setInterval(updateClockAndStatus, 1000);
   loadShopTimings();
   loadWeather();
