@@ -35,7 +35,6 @@ let lang = localStorage.getItem('bs_lang') || 'hi';
 
 const I18N = {
   hi: {
-    liveBtn: 'लाइव मेनू',
     heroHeadline: 'सुबह 5:00 से रात 8:30 तक सेवा',
     heroSub: 'गेंद पकौड़ा: सुबह 8:00 – दोपहर 1:00 | फ़ास्ट फ़ूड: दोपहर 2:00 से',
     shopTimeLbl: 'दुकान समय',
@@ -43,12 +42,14 @@ const I18N = {
     nextChangeLbl: 'अगला बदलाव',
     weatherLoading: 'बछरावाँ मौसम...',
     weatherMore: 'पूरा मौसम ›',
+    popularHead: 'लोकप्रिय स्वाद',
+    seeAll: 'सभी देखें ›',
     quickHead: 'त्वरित सेवाएँ',
     quickSub: '1 टैप में खोलें',
     qLiveMenu: 'लाइव मेनू',
-    qShop: 'ऑर्डर / शॉप',
-    qChaiPass: 'डिजिटल चाय पास',
-    qQuiz: 'चाय टाइम क्विज़',
+    qShop: 'दुकान',
+    qChaiPass: 'चाय पास',
+    qQuiz: 'चाय क्विज़',
     qWishes: 'विश बोर्ड',
     qTrack: 'ऑर्डर ट्रैक',
     tagline: '“स्वाद ऐसा जो दिल में बस जाए...”',
@@ -63,11 +64,9 @@ const I18N = {
     refreshBtn: '↻ रिफ्रेश',
     segQuiz: '🧠 चाय टाइम क्विज़',
     segWishes: '💌 विश बोर्ड',
-    chaiPointsLbl: 'चाय पॉइंट्स',
-    walletLbl: 'वॉलेट बैलेंस',
+    chaiPointsLbl: 'चाय पास',
+    walletLbl: 'स्वाद वॉलेट',
     addMoneyBtn: '+ जोड़ें',
-    ordersHead: 'मेरे ऑर्डर्स',
-    viewBag: 'बैग देखें ›',
     navHome: 'होम',
     navMenu: 'मेनू',
     navShop: 'दुकान',
@@ -79,8 +78,7 @@ const I18N = {
     openingIn: 'खुलने में',
     availableNow: 'मिल रहा है ✅',
     lastSeen: 'आख़िरी बार देखा',
-    searchPh: '🔍 खोजें (Samosa, Ladoo...)',
-    addBag: '+ बैग में जोड़ें',
+    searchPh: 'समोसा, चाय, लड्डू खोजें...',
     addedToast: 'बैग में जोड़ा गया ✅',
     guestName: 'मेहमान ग्राहक',
     loginTab: 'लॉगिन करें',
@@ -90,13 +88,12 @@ const I18N = {
     googleBtn: 'G Google से लॉगिन करें',
     forgotBtn: 'पासवर्ड भूल गए?',
     logoutBtn: 'लॉगआउट',
-    ordersLoginMsg: 'ऑर्डर देखने के लिए कृपया ऊपर लॉगिन करें।',
+    ordersLoginMsg: 'डैशबोर्ड देखने के लिए कृपया ऊपर लॉगिन करें।',
     noOrdersMsg: 'अभी तक कोई ऑर्डर नहीं मिला।',
     prevBtn: '◀ पिछला',
     nextBtn: 'अगला ▶'
   },
   en: {
-    liveBtn: 'Live Menu',
     heroHeadline: 'Open Daily: 5:00 AM to 8:30 PM',
     heroSub: 'Gend Pakoda: 8:00 AM – 1:00 PM | Fast Food: 2:00 PM+',
     shopTimeLbl: 'Shop Hours',
@@ -104,10 +101,12 @@ const I18N = {
     nextChangeLbl: 'Next Change',
     weatherLoading: 'Bachhrawan Weather...',
     weatherMore: 'Forecast ›',
+    popularHead: 'Popular Picks',
+    seeAll: 'See All ›',
     quickHead: 'Quick Services',
     quickSub: 'Open in 1 tap',
     qLiveMenu: 'Live Menu',
-    qShop: 'Order / Shop',
+    qShop: 'Shop',
     qChaiPass: 'Chai Pass',
     qQuiz: 'Chai Quiz',
     qWishes: 'Wish Board',
@@ -124,11 +123,9 @@ const I18N = {
     refreshBtn: '↻ Refresh',
     segQuiz: '🧠 Chai Quiz',
     segWishes: '💌 Wish Board',
-    chaiPointsLbl: 'Chai Points',
-    walletLbl: 'Wallet Balance',
+    chaiPointsLbl: 'Chai Pass',
+    walletLbl: 'Swad Wallet',
     addMoneyBtn: '+ Add',
-    ordersHead: 'My Orders',
-    viewBag: 'View Bag ›',
     navHome: 'Home',
     navMenu: 'Menu',
     navShop: 'Shop',
@@ -140,8 +137,7 @@ const I18N = {
     openingIn: 'Opens in',
     availableNow: 'Available ✅',
     lastSeen: 'Last synced',
-    searchPh: '🔍 Search (Samosa, Ladoo...)',
-    addBag: '+ Add to Bag',
+    searchPh: "Search for 'Samosa', 'Ladoo'...",
     addedToast: 'Added to bag ✅',
     guestName: 'Guest Customer',
     loginTab: 'Login',
@@ -151,7 +147,7 @@ const I18N = {
     googleBtn: 'G Continue with Google',
     forgotBtn: 'Forgot Password?',
     logoutBtn: 'Logout',
-    ordersLoginMsg: 'Please login above to view your orders.',
+    ordersLoginMsg: 'Please login above to view your dashboard.',
     noOrdersMsg: 'No orders found yet.',
     prevBtn: '◀ Prev',
     nextBtn: 'Next ▶'
@@ -170,10 +166,13 @@ function applyLang() {
     const k = el.getAttribute('data-i18n');
     if (k) el.textContent = t(k);
   });
+  const gInp = document.getElementById('globalSearchInput');
+  if (gInp) gInp.placeholder = t('searchPh');
   const sInp = document.getElementById('shopSearchInput');
-  if (sInp) sInp.placeholder = t('searchPh');
+  if (sInp) sInp.placeholder = '🔍 ' + t('searchPh');
   updateClockAndStatus();
   renderBaatein();
+  renderHomePopular();
   saveCart();
   window.renderShop();
   renderFun();
@@ -226,14 +225,9 @@ function parseCSV(text) {
     const ch = text[i];
     const next = text[i + 1];
     if (inQuotes) {
-      if (ch === '"' && next === '"') {
-        cur += '"';
-        i++;
-      } else if (ch === '"') {
-        inQuotes = false;
-      } else {
-        cur += ch;
-      }
+      if (ch === '"' && next === '"') { cur += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cur += ch; }
     } else if (ch === '"') {
       inQuotes = true;
     } else if (ch === ',') {
@@ -287,6 +281,21 @@ window.switchTab = function(tab, recordHistory = true) {
   if (tab === 'shop') window.renderShop();
   if (tab === 'fun') renderFun();
   if (tab === 'account') renderAccount();
+};
+
+window.openAccountSection = function(sec) {
+  dashTab = sec;
+  window.switchTab('account');
+};
+
+window.onGlobalSearch = function(val) {
+  const sInp = document.getElementById('shopSearchInput');
+  if (sInp) sInp.value = val;
+  if (val.trim().length > 0 && currentTab !== 'shop') {
+    window.switchTab('shop');
+  } else {
+    window.renderShop();
+  }
 };
 
 window.openSheet = function(html) {
@@ -411,10 +420,7 @@ async function loadWeather() {
 }
 
 window.openWeatherSheet = function() {
-  if (!weatherCache) {
-    showToast(t('weatherLoading'));
-    return;
-  }
+  if (!weatherCache) { showToast(t('weatherLoading')); return; }
   const cur = weatherCache.current;
   const [ico, desc] = wmoToInfo(cur.weather_code);
   const daily = weatherCache.daily;
@@ -422,7 +428,7 @@ window.openWeatherSheet = function() {
   for (let i = 0; i < (daily.time || []).length; i++) {
     const [dIco] = wmoToInfo(daily.weather_code[i]);
     daysHtml += `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #ebdccb;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eadcc9;">
         <span>${esc(daily.time[i])}</span>
         <span style="font-size:20px;">${dIco}</span>
         <span style="font-weight:700;color:#d35400;">${Math.round(daily.temperature_2m_min[i])}° / ${Math.round(daily.temperature_2m_max[i])}°C</span>
@@ -430,11 +436,11 @@ window.openWeatherSheet = function() {
   }
   window.openSheet(`
     <div style="text-align:center;margin-bottom:14px;">
-      <div style="font-size:48px;">${ico}</div>
-      <div class="display-font" style="font-size:24px;color:#231812;font-weight:800;">${lang === 'hi' ? 'बछरावाँ लाइव मौसम' : 'Bachhrawan Live Weather'}</div>
-      <div style="font-size:36px;font-weight:800;color:#d35400;">${Math.round(cur.temperature_2m)}°C</div>
+      <div style="font-size:46px;">${ico}</div>
+      <div style="font-size:22px;color:#1f1610;font-weight:800;">${lang === 'hi' ? 'बछरावाँ लाइव मौसम' : 'Bachhrawan Live Weather'}</div>
+      <div style="font-size:34px;font-weight:800;color:#d35400;">${Math.round(cur.temperature_2m)}°C</div>
       <div style="font-size:13px;color:#0369a1;font-weight:600;">${desc} • ${lang === 'hi' ? 'महसूस' : 'Feels like'}: ${Math.round(cur.apparent_temperature)}°C</div>
-      <div style="display:flex;justify-content:center;gap:16px;margin-top:10px;font-size:12px;color:#6e5e54;">
+      <div style="display:flex;justify-content:center;gap:16px;margin-top:8px;font-size:12px;color:#6b5b4f;">
         <span>💧 ${lang === 'hi' ? 'नमी' : 'Humidity'}: ${cur.relative_humidity_2m}%</span>
         <span>💨 ${lang === 'hi' ? 'हवा' : 'Wind'}: ${cur.wind_speed_10m} km/h</span>
       </div>
@@ -474,24 +480,24 @@ function renderBaatein() {
   row.innerHTML = lang === 'hi' ? `
     <div class="card-3d h-card">
       <div style="font-size:11px;color:#d35400;font-weight:700;">📢 बछरावाँ की बातें</div>
-      <div class="display-font" style="font-size:18px;margin:4px 0;color:#231812;">जल्द नई बातें आएंगी</div>
-      <div style="font-size:12px;color:#6e5e54;line-height:1.45;">बछरावाँ के मेले, स्थानीय आयोजन और त्योहारों की ताज़ा जानकारी यहीं दिखेगी।</div>
+      <div style="font-size:16px;font-weight:800;margin:4px 0;color:#1f1610;">जल्द नई बातें आएंगी</div>
+      <div style="font-size:12px;color:#6b5b4f;line-height:1.45;">बछरावाँ के मेले, स्थानीय आयोजन और त्योहारों की ताज़ा जानकारी यहीं दिखेगी।</div>
     </div>
     <div class="card-3d h-card">
       <div style="font-size:11px;color:#27ae60;font-weight:700;">☕ सुबह की खासियत</div>
-      <div class="display-font" style="font-size:18px;margin:4px 0;color:#231812;">सुबह 8 से 1 — गेंद पकौड़ा</div>
-      <div style="font-size:12px;color:#6e5e54;line-height:1.45;">लालगंज रोड, बछरावाँ में हर सुबह ताज़ा कुल्हड़ चाय के साथ गरमा-गरम गेंद पकौड़ा।</div>
+      <div style="font-size:16px;font-weight:800;margin:4px 0;color:#1f1610;">सुबह 8 से 1 — गेंद पकौड़ा</div>
+      <div style="font-size:12px;color:#6b5b4f;line-height:1.45;">लालगंज रोड, बछरावाँ में हर सुबह ताज़ा कुल्हड़ चाय के साथ गरमा-गरम गेंद पकौड़ा।</div>
     </div>
   ` : `
     <div class="card-3d h-card">
       <div style="font-size:11px;color:#d35400;font-weight:700;">📢 Local Stories</div>
-      <div class="display-font" style="font-size:18px;margin:4px 0;color:#231812;">New updates coming soon</div>
-      <div style="font-size:12px;color:#6e5e54;line-height:1.45;">Local fairs, festivals, and Bachhrawan community news will appear here.</div>
+      <div style="font-size:16px;font-weight:800;margin:4px 0;color:#1f1610;">New updates coming soon</div>
+      <div style="font-size:12px;color:#6b5b4f;line-height:1.45;">Local fairs, festivals, and Bachhrawan community news will appear here.</div>
     </div>
     <div class="card-3d h-card">
       <div style="font-size:11px;color:#27ae60;font-weight:700;">☕ Morning Special</div>
-      <div class="display-font" style="font-size:18px;margin:4px 0;color:#231812;">8 AM to 1 PM — Gend Pakoda</div>
-      <div style="font-size:12px;color:#6e5e54;line-height:1.45;">Fresh Kulhad Chai & hot Gend Pakoda every morning at Lalganj Road, Bachhrawan.</div>
+      <div style="font-size:16px;font-weight:800;margin:4px 0;color:#1f1610;">8 AM to 1 PM — Gend Pakoda</div>
+      <div style="font-size:12px;color:#6b5b4f;line-height:1.45;">Fresh Kulhad Chai & hot Gend Pakoda every morning at Lalganj Road, Bachhrawan.</div>
     </div>
   `;
 }
@@ -509,13 +515,10 @@ window.setMenuMode = function(mode) {
 };
 
 window.refreshMenus = async function(force) {
-  if (!force && liveMenuRows && dailyMenuRows) {
-    renderMenuView();
-    return;
-  }
+  if (!force && liveMenuRows && dailyMenuRows) { renderMenuView(); return; }
   const container = document.getElementById('menuContainer');
   if (container && !liveMenuRows) {
-    container.innerHTML = `<div class="card-3d" style="text-align:center;color:#6e5e54;">${lang === 'hi' ? 'मेनू लोड हो रहा है...' : 'Loading menu...'}</div>`;
+    container.innerHTML = `<div class="card-3d" style="text-align:center;color:#6b5b4f;">${lang === 'hi' ? 'मेनू लोड हो रहा है...' : 'Loading menu...'}</div>`;
   }
   try {
     const [r1, r2] = await Promise.all([
@@ -555,29 +558,24 @@ function renderMenuView() {
         time: [r['kab se'], r['kab tak'] || r['available till']].filter(Boolean).join(' – ') || (lang === 'hi' ? 'आज' : 'Today'),
         note: r.note || ''
       };
-      if (st.includes('khatam') || st.includes('sold') || (tillM !== null && nowM > tillM)) {
-        groups.ended.push(item);
-      } else if (fromM !== null && nowM < fromM) {
-        groups.upcoming.push(item);
-      } else if (st.includes('ban')) {
-        groups.making.push(item);
-      } else {
-        groups.available.push(item);
-      }
+      if (st.includes('khatam') || st.includes('sold') || (tillM !== null && nowM > tillM)) groups.ended.push(item);
+      else if (fromM !== null && nowM < fromM) groups.upcoming.push(item);
+      else if (st.includes('ban')) groups.making.push(item);
+      else groups.available.push(item);
     });
     const renderSec = (title, badge, list) => {
       if (!list.length) return '';
       return `
         <div class="card-3d">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <strong style="color:#d35400;font-size:15px;">${title}</strong>
-            <span style="font-size:11px;padding:3px 9px;border-radius:999px;background:#fbf7ee;border:1px solid #ebdccb;color:#6e5e54;font-weight:700;">${badge} (${list.length})</span>
+            <span style="font-size:11px;padding:3px 9px;border-radius:999px;background:#fbf7ee;border:1px solid #eadcc9;color:#6b5b4f;font-weight:700;">${badge} (${list.length})</span>
           </div>
           ${list.map(i => `
-            <div style="padding:9px 0;border-top:1px solid #ebdccb;display:flex;justify-content:space-between;gap:8px;">
+            <div style="padding:8px 0;border-top:1px solid #eadcc9;display:flex;justify-content:space-between;gap:8px;">
               <div>
-                <div style="font-weight:700;color:#231812;">${esc(i.name)}</div>
-                ${i.note ? `<div style="font-size:11px;color:#6e5e54;">${esc(i.note)}</div>` : ''}
+                <div style="font-weight:700;color:#1f1610;">${esc(i.name)}</div>
+                ${i.note ? `<div style="font-size:11px;color:#6b5b4f;">${esc(i.note)}</div>` : ''}
               </div>
               <div style="font-size:11px;color:#d35400;font-weight:700;white-space:nowrap;">${esc(i.time)}</div>
             </div>`).join('')}
@@ -597,60 +595,86 @@ function renderMenuView() {
     container.innerHTML = dailyMenuRows.map(r => `
       <div class="card-3d" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
-          <div style="font-weight:800;font-size:15px;color:#231812;">${esc(r.item || r.name || 'Special Item')}</div>
-          <div style="font-size:12px;color:#6e5e54;">${esc(r.category || r.time || r.note || 'Bachhrawan Special')}</div>
+          <div style="font-weight:800;font-size:15px;color:#1f1610;">${esc(r.item || r.name || 'Special Item')}</div>
+          <div style="font-size:12px;color:#6b5b4f;">${esc(r.category || r.time || r.note || 'Bachhrawan Special')}</div>
         </div>
         <span class="live-pill live-pill-light" style="font-size:11px;">${esc(r.status || 'Available')}</span>
       </div>`).join('');
   }
 }
 
-// ---------- Full 16-Product Shop (from shop.html) ----------
+// ---------- Digihaat-Style Products, Details & Improved Cart ----------
 const SHOP_PRODUCTS = [
-  { id: 1, name: 'Masala Samosa', category: 'Snacks', price: 15, unit: 'Per Piece', desc: 'Crispy khasta patti aur masaledar aaloo-matar.', img: 'https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=400' },
-  { id: 2, name: 'Desi Mix Pakode', category: 'Snacks', price: 40, unit: 'Per Plate', desc: 'Besan, hari mirch aur adrak ke kurkure pakode.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' },
+  { id: 1, name: 'Masala Samosa', category: 'Snacks', price: 15, unit: 'Per Piece', desc: 'Crispy khasta patti aur masaledar aaloo-matar ki stuffing.', img: 'https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=400' },
+  { id: 2, name: 'Desi Mix Pakode', category: 'Snacks', price: 40, unit: 'Per Plate', desc: 'Chane ke besan, hari mirch aur adrak ke kurkure pakode.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' },
   { id: 3, name: 'Khasta Namak Pare', category: 'Snacks', price: 40, unit: '250g Pack', desc: 'Ajwain aur kalonji ke tadke wale crispy namak pare.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' },
-  { id: 4, name: 'Kachori Sabzi', category: 'Snacks', price: 35, unit: '2 Pcs Plate', desc: 'Garma garam khasta kachori, rasedar sabzi ke saath.', img: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=400' },
-  { id: 5, name: 'Desi Ghee Boondi Ladoo', category: 'Sweets', price: 450, unit: '1 Kg Box', desc: '100% shuddh desi ghee, kaju aur elaichi.', img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400' },
-  { id: 6, name: 'Kesar Gulab Jamun', category: 'Sweets', price: 320, unit: '1 Kg Pack', desc: 'Naram khoye ke gulab jamun, kesar chashni me.', img: 'https://images.unsplash.com/photo-1666190092159-3171cf0fbb12?auto=format&fit=crop&w=400' },
-  { id: 7, name: 'Shahi Besan Ladoo', category: 'Sweets', price: 420, unit: '1 Kg Box', desc: 'Daanedaar bhuna besan aur desi ghee.', img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400' },
-  { id: 8, name: 'Milk Barfi (Kalakand)', category: 'Sweets', price: 480, unit: '1 Kg Box', desc: 'Taaze doodh se bana malai-daar kalakand.', img: 'https://images.unsplash.com/photo-1615837136007-701de6015cfb?auto=format&fit=crop&w=400' },
-  { id: 9, name: 'Desi Veg Chowmein', category: 'Fast Food', price: 60, unit: 'Full Plate', desc: 'Shimla mirch, patta gobhi aur desi masale.', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=400' },
-  { id: 10, name: 'Paneer Chilli Dry', category: 'Fast Food', price: 110, unit: 'Full Plate', desc: 'Fresh paneer cubes aur spicy garlic sauce.', img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=400' },
-  { id: 11, name: 'Desi Masala Burger', category: 'Fast Food', price: 45, unit: 'Per Piece', desc: 'Crispy aaloo tikki aur khas hari chutney.', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400' },
+  { id: 4, name: 'Kachori Sabzi', category: 'Snacks', price: 35, unit: '2 Pcs Plate', desc: 'Garma garam khasta kachori, aaloo ki rasedar sabzi ke saath.', img: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=400' },
+  { id: 5, name: 'Desi Ghee Boondi Ladoo', category: 'Sweets', price: 450, unit: '1 Kg Box', desc: '100% shuddh desi ghee, kaju aur elaichi ki sugandh.', img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400' },
+  { id: 6, name: 'Kesar Gulab Jamun', category: 'Sweets', price: 320, unit: '1 Kg Pack', desc: 'Naram khoye ke gulab jamun, kesar aur elaichi ki chashni me.', img: 'https://images.unsplash.com/photo-1666190092159-3171cf0fbb12?auto=format&fit=crop&w=400' },
+  { id: 7, name: 'Shahi Besan Ladoo', category: 'Sweets', price: 420, unit: '1 Kg Box', desc: 'Daanedaar bhuna besan aur desi ghee ka paramparik swad.', img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400' },
+  { id: 8, name: 'Milk Barfi (Kalakand)', category: 'Sweets', price: 480, unit: '1 Kg Box', desc: 'Taaze doodh se bana naram aur malai-daar kalakand.', img: 'https://images.unsplash.com/photo-1615837136007-701de6015cfb?auto=format&fit=crop&w=400' },
+  { id: 9, name: 'Desi Veg Chowmein', category: 'Fast Food', price: 60, unit: 'Full Plate', desc: 'Shimla mirch, patta gobhi aur desi masalon ka dumdar tadka.', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=400' },
+  { id: 10, name: 'Paneer Chilli Dry', category: 'Fast Food', price: 110, unit: 'Full Plate', desc: 'Fresh paneer cubes, capsicum aur spicy garlic sauce.', img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=400' },
+  { id: 11, name: 'Desi Masala Burger', category: 'Fast Food', price: 45, unit: 'Per Piece', desc: 'Crispy aaloo tikki, fresh veggies aur khas hari chutney.', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400' },
   { id: 12, name: 'Veg Manchurian', category: 'Fast Food', price: 80, unit: 'Full Plate', desc: 'Crispy veg balls, chatpati desi gravy ke saath.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=400' },
-  { id: 13, name: 'Shahi Tyohar Gift Box', category: 'Gift Boxes', price: 650, unit: '1.2 Kg Box', desc: 'Desi ghee ladoo, barfi aur namkeen gift box.', img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400' },
-  { id: 14, name: 'Family Evening Combo', category: 'Gift Boxes', price: 240, unit: '4 Person Pack', desc: '4 Samosa, 2 Plate Pakode aur Namak Pare.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' },
-  { id: 15, name: 'Dry Fruit Kaju Box', category: 'Gift Boxes', price: 850, unit: '1 Kg Box', desc: 'Kaju katli aur roasted dry fruits pack.', img: 'https://images.unsplash.com/photo-1615837136007-701de6015cfb?auto=format&fit=crop&w=400' },
-  { id: 16, name: 'Masala Sev Bhujia', category: 'Snacks', price: 90, unit: '500g Pack', desc: 'Bikaneri style chatpati besan sev bhujia.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' }
+  { id: 13, name: 'Shahi Tyohar Gift Box', category: 'Gift Boxes', price: 650, unit: '1.2 Kg Box', desc: 'Desi ghee ladoo, barfi aur dry-fruit namkeen ka premium box.', img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400' },
+  { id: 14, name: 'Family Evening Combo', category: 'Gift Boxes', price: 240, unit: '4 Person Pack', desc: '4 Samosa, 2 Plate Pakode aur Khasta Namak Pare.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' },
+  { id: 15, name: 'Dry Fruit Kaju Box', category: 'Gift Boxes', price: 850, unit: '1 Kg Box', desc: 'Kaju katli aur roasted dry fruits ka special gifting pack.', img: 'https://images.unsplash.com/photo-1615837136007-701de6015cfb?auto=format&fit=crop&w=400' },
+  { id: 16, name: 'Masala Sev Bhujia', category: 'Snacks', price: 90, unit: '500g Pack', desc: 'Bikaneri style chatpati aur kurkuri besan sev bhujia.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' }
 ];
 let activeCat = 'All';
 let shopPage = 1;
 const SHOP_PER_PAGE = 6;
 let cart = JSON.parse(localStorage.getItem('bs_app_cart') || '{}');
+let cartMode = 'Pickup';
+
+function buildProductCard(p, extraClass = '') {
+  const qty = cart[String(p.id)] || 0;
+  return `
+    <div class="product-card ${extraClass}">
+      <div>
+        <div class="prod-img-wrap" onclick="window.openProductSheet(${p.id})">
+          <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'" />
+          ${qty === 0
+            ? `<button class="plus-float-btn" onclick="event.stopPropagation();window.addToCart(${p.id}, 1)">+</button>`
+            : `<div class="qty-float-pill" onclick="event.stopPropagation()">
+                <button onclick="window.addToCart(${p.id}, -1)">−</button>
+                <span>${qty}</span>
+                <button onclick="window.addToCart(${p.id}, 1)">+</button>
+              </div>`
+          }
+        </div>
+        <div class="product-name" style="margin-top:8px;" onclick="window.openProductSheet(${p.id})">${esc(p.name)}</div>
+        <div style="margin-top:4px;"><span class="unit-badge">${esc(p.unit)}</span></div>
+      </div>
+      <div class="price-row">
+        <span class="price-bold">₹${p.price}</span>
+        <span class="fresh-tag">${lang === 'hi' ? 'ताज़ा' : 'Fresh'}</span>
+      </div>
+    </div>`;
+}
+
+function renderHomePopular() {
+  const el = document.getElementById('homePopularRow');
+  if (!el) return;
+  el.innerHTML = SHOP_PRODUCTS.slice(0, 6).map(p => buildProductCard(p, 'h-prod-card')).join('');
+}
 
 function saveCart() {
   localStorage.setItem('bs_app_cart', JSON.stringify(cart));
   let totalQty = 0;
-  let totalRs = 0;
   Object.entries(cart).forEach(([id, qty]) => {
     const p = SHOP_PRODUCTS.find(x => String(x.id) === String(id));
-    if (p && qty > 0) {
-      totalQty += qty;
-      totalRs += p.price * qty;
+    if (p && qty > 0) totalQty += qty;
+  });
+  const dockBadge = document.getElementById('bagDockBadge');
+  const headBadge = document.getElementById('headerCartBadge');
+  [dockBadge, headBadge].forEach(b => {
+    if (b) {
+      b.textContent = totalQty;
+      b.classList.toggle('show', totalQty > 0);
     }
   });
-  const badge = document.getElementById('bagDockBadge');
-  const bar = document.getElementById('floatingBagBar');
-  const sum = document.getElementById('bagSummaryText');
-  if (badge) {
-    badge.textContent = totalQty;
-    badge.classList.toggle('show', totalQty > 0);
-  }
-  if (bar && sum) {
-    sum.textContent = `🛍️ ${totalQty} ${lang === 'hi' ? 'आइटम' : 'Items'} • ₹${totalRs}`;
-    bar.classList.toggle('show', totalQty > 0);
-  }
 }
 
 window.setShopCat = function(cat) {
@@ -664,14 +688,61 @@ window.setShopPage = function(p) {
   window.renderShop();
 };
 
-window.addToCart = function(id, delta) {
+window.addToCart = function(id, delta, refreshCartSheet = false) {
   const key = String(id);
   const next = (cart[key] || 0) + delta;
   if (next <= 0) delete cart[key];
   else cart[key] = next;
   saveCart();
+  renderHomePopular();
   window.renderShop();
-  if (delta > 0) showToast(t('addedToast'));
+  if (refreshCartSheet) window.openCartSheet();
+  else if (delta > 0) showToast(t('addedToast'));
+};
+
+window.clearCart = function() {
+  cart = {};
+  saveCart();
+  renderHomePopular();
+  window.renderShop();
+  window.openCartSheet();
+};
+
+window.openProductSheet = function(id) {
+  const p = SHOP_PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  const qty = cart[String(p.id)] || 0;
+  const similar = SHOP_PRODUCTS.filter(x => x.category === p.category && x.id !== p.id).slice(0, 3);
+  window.openSheet(`
+    <div style="border-radius:18px;overflow:hidden;height:210px;background:#f5efe2;margin-bottom:12px;">
+      <img src="${esc(p.img)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:cover;" />
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;">
+      <div>
+        <div style="font-size:20px;font-weight:800;color:#1f1610;">${esc(p.name)}</div>
+        <span class="unit-badge" style="margin-top:4px;">${esc(p.unit)} • ${esc(p.category)}</span>
+      </div>
+      <div style="font-size:22px;font-weight:800;color:#d35400;">₹${p.price}</div>
+    </div>
+    <div style="font-size:13px;color:#6b5b4f;line-height:1.5;margin:10px 0 14px;">${esc(p.desc)}</div>
+    <div style="font-weight:800;font-size:13px;color:#1f1610;margin-bottom:8px;">${lang === 'hi' ? 'मिलते-जुलते स्वाद' : 'Similar Items'}</div>
+    <div class="h-scroll" style="margin-bottom:14px;">
+      ${similar.map(s => `
+        <div class="card-3d" style="min-width:130px;padding:8px;margin-bottom:0;cursor:pointer;" onclick="window.openProductSheet(${s.id})">
+          <img src="${esc(s.img)}" style="width:100%;height:68px;object-fit:cover;border-radius:10px;margin-bottom:5px;" />
+          <div style="font-size:12px;font-weight:700;color:#1f1610;">${esc(s.name)}</div>
+          <div style="font-size:12px;font-weight:800;color:#d35400;">₹${s.price}</div>
+        </div>`).join('')}
+    </div>
+    <div class="btn-row">
+      <button class="btn-3d btn-ghost" onclick="window.addToCart(${p.id}, 1);window.openProductSheet(${p.id});">
+        ${qty > 0 ? `${lang === 'hi' ? 'बैग में' : 'In Bag'} (${qty}) +1` : (lang === 'hi' ? '+ बैग में जोड़ें' : '+ Add to Cart')}
+      </button>
+      <button class="btn-3d btn-gold" onclick="if(!cart['${p.id}']) window.addToCart(${p.id}, 1); window.openCartSheet();">
+        ${lang === 'hi' ? `अभी खरीदें ₹${p.price}` : `Buy Now ₹${p.price}`}
+      </button>
+    </div>
+  `);
 };
 
 window.renderShop = function() {
@@ -692,28 +763,9 @@ window.renderShop = function() {
 
   const grid = document.getElementById('shopGrid');
   if (grid) {
-    grid.innerHTML = slice.map(p => {
-      const qty = cart[String(p.id)] || 0;
-      return `
-        <div class="card-3d product-card">
-          <div>
-            <div class="product-emoji">
-              <img class="product-img" src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'" />
-            </div>
-            <div class="product-name" style="margin-top:8px;">${esc(p.name)}</div>
-            <div class="product-meta">${esc(p.unit)}</div>
-            <div style="font-size:15px;font-weight:800;color:#d35400;margin-top:2px;">₹${p.price}</div>
-          </div>
-          ${qty === 0
-            ? `<button class="btn-3d btn-gold" style="width:100%;padding:8px;font-size:12px;" onclick="window.addToCart(${p.id}, 1)">${t('addBag')}</button>`
-            : `<div style="display:flex;align-items:center;justify-content:space-between;background:#fff3e6;border:1px solid #f5d0a9;border-radius:12px;padding:4px 8px;">
-                <button class="chip-btn" style="padding:2px 9px;" onclick="window.addToCart(${p.id}, -1)">−</button>
-                <strong style="color:#d35400;">${qty}</strong>
-                <button class="chip-btn" style="padding:2px 9px;" onclick="window.addToCart(${p.id}, 1)">+</button>
-              </div>`
-          }
-        </div>`;
-    }).join('');
+    grid.innerHTML = slice.length
+      ? slice.map(p => buildProductCard(p)).join('')
+      : `<div class="card-3d" style="grid-column:span 2;text-align:center;color:#6b5b4f;">${lang === 'hi' ? 'कोई प्रोडक्ट नहीं मिला।' : 'No products found.'}</div>`;
   }
 
   const pag = document.getElementById('shopPagination');
@@ -725,51 +777,88 @@ window.renderShop = function() {
   }
 };
 
+window.setCartMode = function(m) {
+  cartMode = m;
+  window.openCartSheet();
+};
+
 window.openCartSheet = function() {
   let totalRs = 0;
+  let totalQty = 0;
   const items = Object.entries(cart).map(([id, qty]) => {
     const p = SHOP_PRODUCTS.find(x => String(x.id) === String(id));
     if (!p || qty <= 0) return null;
     totalRs += p.price * qty;
+    totalQty += qty;
     return { ...p, qty };
   }).filter(Boolean);
+
   if (!items.length) {
-    showToast(lang === 'hi' ? 'आपका बैग खाली है' : 'Your bag is empty');
+    window.openSheet(`
+      <div style="text-align:center;padding:22px 10px;">
+        <div style="font-size:56px;margin-bottom:8px;">🛒</div>
+        <div style="font-size:19px;font-weight:800;color:#1f1610;margin-bottom:4px;">${lang === 'hi' ? 'आपका बैग खाली है' : 'Your Cart is Empty'}</div>
+        <div style="font-size:13px;color:#6b5b4f;margin-bottom:16px;">${lang === 'hi' ? 'ताज़ा समोसा, चाय और मिठाइयाँ जोड़ने के लिए शॉप देखें।' : 'Add fresh snacks, chai and sweets from the shop!'}</div>
+        <button class="btn-3d btn-gold" style="width:100%;" onclick="window.closeSheet();window.switchTab('shop');">${lang === 'hi' ? 'शॉपिंग शुरू करें' : 'Start Shopping'}</button>
+      </div>
+    `);
     return;
   }
+
   const upiUrl = `upi://pay?pa=${encodeURIComponent(BUSINESS.upiId)}&pn=${encodeURIComponent(BUSINESS.upiName)}&am=${totalRs}&cu=INR`;
+  const savedName = currentUser?.displayName || '';
   window.openSheet(`
-    <div class="display-font" style="font-size:22px;color:#231812;font-weight:800;margin-bottom:10px;">${lang === 'hi' ? 'आपका ऑर्डर बैग 🛍️' : 'Your Order Bag 🛍️'}</div>
-    ${items.map(i => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #ebdccb;">
-        <span>${esc(i.name)} (₹${i.price})</span>
-        <strong style="color:#d35400;">× ${i.qty} = ₹${i.price * i.qty}</strong>
-      </div>`).join('')}
-    <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:16px;font-weight:800;">
-      <span>${lang === 'hi' ? 'कुल राशि' : 'Total Amount'}</span>
-      <span style="color:#27ae60;">₹${totalRs}</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-size:19px;font-weight:800;color:#1f1610;">${lang === 'hi' ? `मेरा बैग (${totalQty} आइटम)` : `My Cart (${totalQty} Items)`}</div>
+      <button style="background:none;border:none;color:#e74c3c;font-size:12px;font-weight:700;cursor:pointer;" onclick="window.clearCart()">🗑️ ${lang === 'hi' ? 'खाली करें' : 'Clear'}</button>
     </div>
-    <div style="margin-top:6px;">
-      <input id="ordName" class="app-input" placeholder="${lang === 'hi' ? 'आपका नाम' : 'Your Name'}" />
-      <input id="ordMode" class="app-input" placeholder="${lang === 'hi' ? 'Pickup या Delivery (पता लिखें)' : 'Pickup or Delivery (Enter Address)'}" />
-      <input id="ordTime" class="app-input" placeholder="${lang === 'hi' ? 'किस समय चाहिए? (जैसे 5:30 PM)' : 'Preferred Time (e.g. 5:30 PM)'}" />
-      <div class="btn-row">
-        <a class="btn-3d btn-gold" style="text-decoration:none;" href="${upiUrl}">💳 UPI Pay ₹${totalRs}</a>
-        <button class="btn-3d btn-wa" onclick="window.sendWhatsAppOrder(${totalRs})">📲 WhatsApp</button>
+
+    <div class="segmented" style="margin-bottom:10px;">
+      <button class="seg-btn ${cartMode === 'Pickup' ? 'active' : ''}" onclick="window.setCartMode('Pickup')">🏪 ${lang === 'hi' ? 'दुकान से लें (Pickup)' : 'Pickup'}</button>
+      <button class="seg-btn ${cartMode === 'Delivery' ? 'active' : ''}" onclick="window.setCartMode('Delivery')">🛵 ${lang === 'hi' ? 'डिलीवरी (Delivery)' : 'Delivery'}</button>
+    </div>
+
+    ${items.map(i => `
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eadcc9;">
+        <img src="${esc(i.img)}" style="width:50px;height:50px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:700;font-size:13px;color:#1f1610;">${esc(i.name)}</div>
+          <div style="font-size:12px;color:#6b5b4f;">₹${i.price} × ${i.qty} = <strong style="color:#d35400;">₹${i.price * i.qty}</strong></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;background:#fbf7ee;border:1px solid #eadcc9;border-radius:10px;padding:4px 7px;">
+          <button style="background:none;border:none;font-size:16px;font-weight:800;color:#d35400;cursor:pointer;" onclick="window.addToCart(${i.id}, -1, true)">−</button>
+          <strong style="font-size:13px;">${i.qty}</strong>
+          <button style="background:none;border:none;font-size:16px;font-weight:800;color:#d35400;cursor:pointer;" onclick="window.addToCart(${i.id}, 1, true)">+</button>
+        </div>
+      </div>`).join('')}
+
+    <div style="background:#fbf7ee;border:1px solid #eadcc9;border-radius:14px;padding:10px 12px;margin:10px 0;">
+      <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:#1f1610;">
+        <span>${lang === 'hi' ? 'कुल बिल' : 'Total Bill'}</span>
+        <span style="color:#27ae60;">₹${totalRs}</span>
       </div>
+    </div>
+
+    <input id="ordName" class="app-input" value="${esc(savedName)}" placeholder="${lang === 'hi' ? 'आपका नाम' : 'Your Name'}" />
+    ${cartMode === 'Delivery' ? `<input id="ordAddr" class="app-input" placeholder="${lang === 'hi' ? 'डिलीवरी पता और मोबाइल नंबर' : 'Delivery Address & Mobile'}" />` : ''}
+    <input id="ordTime" class="app-input" placeholder="${lang === 'hi' ? 'किस समय चाहिए? (जैसे 5:30 PM)' : 'Preferred Time (e.g. 5:30 PM)'}" />
+
+    <div class="btn-row">
+      <a class="btn-3d btn-gold" style="text-decoration:none;" href="${upiUrl}">💳 UPI Pay ₹${totalRs}</a>
+      <button class="btn-3d btn-wa" onclick="window.sendWhatsAppOrder(${totalRs})">📲 ${lang === 'hi' ? 'WhatsApp ऑर्डर' : 'WhatsApp Order'}</button>
     </div>
   `);
 };
 
 window.sendWhatsAppOrder = function(totalRs) {
   const name = document.getElementById('ordName')?.value.trim() || 'Customer';
-  const mode = document.getElementById('ordMode')?.value.trim() || 'Pickup';
+  const addr = document.getElementById('ordAddr')?.value.trim() || '';
   const time = document.getElementById('ordTime')?.value.trim() || 'Soon';
   const list = Object.entries(cart).map(([id, qty]) => {
     const p = SHOP_PRODUCTS.find(x => String(x.id) === String(id));
     return p ? `• ${p.name} × ${qty} (₹${p.price * qty})` : '';
   }).filter(Boolean).join('\n');
-  const msg = `Namaste Bachhrawan Swad!\nOrder Request:\nName: ${name}\nItems:\n${list}\nTotal: ₹${totalRs}\nMode/Address: ${mode}\nTime: ${time}`;
+  const msg = `Namaste Bachhrawan Swad!\nOrder Request:\nName: ${name}\nMode: ${cartMode}${addr ? `\nAddress: ${addr}` : ''}\nItems:\n${list}\nTotal: ₹${totalRs}\nTime: ${time}`;
   window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
   window.closeSheet();
 };
@@ -781,10 +870,10 @@ window.openWalletSheet = function() {
     return `<a href="${upi}" class="btn-3d btn-ghost" style="text-decoration:none;min-width:90px;">₹${amt}</a>`;
   }).join('');
   window.openSheet(`
-    <div class="display-font" style="font-size:22px;color:#231812;font-weight:800;margin-bottom:6px;">${lang === 'hi' ? 'चाय पास रिचार्ज 💳' : 'Chai Pass Recharge 💳'}</div>
+    <div style="font-size:20px;color:#1f1610;font-weight:800;margin-bottom:6px;">${lang === 'hi' ? 'चाय पास रिचार्ज 💳' : 'Chai Pass Recharge 💳'}</div>
     <div style="font-size:12px;color:#27ae60;font-weight:700;margin-bottom:12px;">${lang === 'hi' ? `रिचार्ज पर ${BUSINESS.walletBonusPercent}% बोनस!` : `Get ${BUSINESS.walletBonusPercent}% bonus on recharge!`}</div>
     <div class="btn-row">${btns}</div>
-    <div style="font-size:11px;color:#6e5e54;margin-top:12px;">UPI ID: <strong>${esc(BUSINESS.upiId)}</strong></div>
+    <div style="font-size:11px;color:#6b5b4f;margin-top:12px;">UPI ID: <strong>${esc(BUSINESS.upiId)}</strong></div>
   `);
 };
 
@@ -837,7 +926,7 @@ async function renderFun() {
           <span>${lang === 'hi' ? 'सवाल' : 'Question'} ${quizIdx + 1}/${QUIZ_QS.length}</span>
           <span>${lang === 'hi' ? 'स्कोर' : 'Score'}: ${quizScore} 🏆</span>
         </div>
-        <div style="font-size:17px;font-weight:800;margin-bottom:14px;line-height:1.4;color:#231812;">${esc(q.q)}</div>
+        <div style="font-size:16px;font-weight:800;margin-bottom:12px;line-height:1.4;color:#1f1610;">${esc(q.q)}</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
           ${q.opts.map((o, i) => `<button class="btn-3d btn-ghost" style="justify-content:flex-start;" onclick="window.answerQuiz(${i})">${esc(o)}</button>`).join('')}
         </div>
@@ -850,7 +939,7 @@ async function renderFun() {
         <input id="wishMsg" class="app-input" placeholder="${lang === 'hi' ? 'अपना संदेश लिखें...' : 'Write your message...'}" />
         <button class="btn-3d btn-wa" style="width:100%;" onclick="window.sendWishWa()">📲 ${lang === 'hi' ? 'बोर्ड पर भेजें' : 'Send to Board'}</button>
       </div>`;
-    el.innerHTML = formHtml + `<div class="card-3d" style="text-align:center;color:#6e5e54;">${lang === 'hi' ? 'शुभकामनाएँ लोड हो रही हैं...' : 'Loading wishes...'}</div>`;
+    el.innerHTML = formHtml + `<div class="card-3d" style="text-align:center;color:#6b5b4f;">${lang === 'hi' ? 'शुभकामनाएँ लोड हो रही हैं...' : 'Loading wishes...'}</div>`;
     try {
       const res = await fetch(WISH_BOARD_SHEET_URL + '&t=' + Date.now());
       const rows = res.ok ? parseCSV(await res.text()) : [];
@@ -861,7 +950,7 @@ async function renderFun() {
       el.innerHTML = formHtml + rows.slice(0, 12).map(r => `
         <div class="card-3d">
           <div style="font-weight:800;color:#d35400;">${esc(r.name || r.naam || 'Bachhrawan')}</div>
-          <div style="font-size:13px;color:#231812;margin-top:4px;line-height:1.5;">${esc(r.wish || r.message || r.sandesh || '')}</div>
+          <div style="font-size:13px;color:#1f1610;margin-top:4px;line-height:1.5;">${esc(r.wish || r.message || r.sandesh || '')}</div>
         </div>`).join('');
     } catch {
       el.innerHTML = formHtml;
@@ -869,11 +958,72 @@ async function renderFun() {
   }
 }
 
-// ---------- Account Tab (Dual Auth: Email/Password + Google + Chai Pass + Orders) ----------
+// ---------- Account Tab, Auth, Profile DP Upload & 5-Section Dashboard ----------
 let currentUser = null;
 let userOrders = [];
 let ordersPage = 0;
 let authTabMode = 'login';
+let dashTab = 'orders';
+let walletBal = 0;
+let chaiStamps = 0;
+let chaiVisits = 0;
+let userTokens = [];
+let orderStatusFilter = 'All';
+let userPhone = '';
+let userPhotoData = '';
+let dashUnsubs = [];
+
+function getUserAvatarUrl() {
+  if (userPhotoData) return userPhotoData;
+  if (currentUser) {
+    const cached = localStorage.getItem('bs_dp_' + currentUser.uid);
+    if (cached) return cached;
+    if (currentUser.photoURL) return currentUser.photoURL;
+  }
+  return 'logo.png';
+}
+
+function updateTopAvatar() {
+  const avBtn = document.getElementById('topAvatarBtn');
+  if (!avBtn) return;
+  if (currentUser) {
+    avBtn.innerHTML = `<img src="${esc(getUserAvatarUrl())}" alt="DP" />`;
+  } else {
+    avBtn.innerHTML = '<span>👤</span>';
+  }
+}
+
+window.onDpSelected = function(input) {
+  const file = input?.files?.[0];
+  if (!file || !currentUser) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 240;
+      canvas.height = 240;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 240, 240);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      userPhotoData = dataUrl;
+      localStorage.setItem('bs_dp_' + currentUser.uid, dataUrl);
+      updateTopAvatar();
+      renderAccount();
+      try {
+        await setDoc(doc(db, 'users', currentUser.uid), { photoData: dataUrl }, { merge: true });
+        showToast(lang === 'hi' ? 'प्रोफ़ाइल फोटो अपडेट हो गई 📸' : 'Profile photo updated 📸');
+      } catch {
+        showToast(lang === 'hi' ? 'फोटो सेव हो गई 📸' : 'Photo saved locally 📸');
+      }
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
 
 window.setAuthMode = function(mode) {
   authTabMode = mode;
@@ -887,9 +1037,7 @@ window.handleGoogleLogin = async function() {
       showToast(lang === 'hi' ? 'Google लॉगिन खुल रहा है...' : 'Opening Google Sign-In...');
       const res = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
       const idToken = res?.credential?.idToken;
-      if (!idToken) {
-        throw new Error(lang === 'hi' ? 'Google टोकन नहीं मिला' : 'No Google ID token returned');
-      }
+      if (!idToken) throw new Error(lang === 'hi' ? 'Google टोकन नहीं मिला' : 'No Google ID token returned');
       const cred = GoogleAuthProvider.credential(idToken);
       const userCred = await signInWithCredential(auth, cred);
       await setDoc(doc(db, 'users', userCred.user.uid), {
@@ -914,10 +1062,7 @@ window.handleGoogleLogin = async function() {
 window.handleEmailLogin = async function() {
   const email = (document.getElementById('authEmail')?.value || '').trim();
   const pass = document.getElementById('authPass')?.value || '';
-  if (!email || !pass) {
-    showToast(lang === 'hi' ? 'ईमेल और पासवर्ड दोनों भरें' : 'Enter both email and password');
-    return;
-  }
+  if (!email || !pass) { showToast(lang === 'hi' ? 'ईमेल और पासवर्ड दोनों भरें' : 'Enter both email and password'); return; }
   try {
     showToast(lang === 'hi' ? 'लॉगिन हो रहा है...' : 'Logging in...');
     await signInWithEmailAndPassword(auth, email, pass);
@@ -945,11 +1090,7 @@ window.handleEmailRegister = async function() {
     const cred = await createUserWithEmailAndPassword(auth, email, pass);
     await updateProfile(cred.user, { displayName: name });
     await setDoc(doc(db, 'users', cred.user.uid), {
-      name,
-      email,
-      chaiPoints: 0,
-      walletBalance: 0,
-      createdAt: serverTimestamp()
+      name, email, chaiPoints: 0, walletBalance: 0, createdAt: serverTimestamp()
     }, { merge: true });
     showToast(lang === 'hi' ? 'खाता बन गया! स्वागत है ❤️' : 'Account created! ❤️');
   } catch (e) {
@@ -963,10 +1104,7 @@ window.handleEmailRegister = async function() {
 
 window.handleForgotPass = async function() {
   const email = (document.getElementById('authEmail')?.value || '').trim();
-  if (!email) {
-    showToast(lang === 'hi' ? 'पहले अपना ईमेल ऊपर लिखें' : 'Enter your email above first');
-    return;
-  }
+  if (!email) { showToast(lang === 'hi' ? 'पहले अपना ईमेल ऊपर लिखें' : 'Enter your email above first'); return; }
   try {
     await sendPasswordResetEmail(auth, email);
     showToast(lang === 'hi' ? 'पासवर्ड रीसेट लिंक ईमेल पर भेजा गया 📩' : 'Reset link sent to your email 📩');
@@ -980,30 +1118,9 @@ window.signOutUser = async function() {
   showToast(lang === 'hi' ? 'लॉगआउट हो गया' : 'Logged out');
 };
 
-let dashTab = 'orders';
-let walletBal = 0;
-let chaiStamps = 0;
-let chaiVisits = 0;
-let userTokens = [];
-let orderStatusFilter = 'All';
-let userPhone = '';
-let dashUnsubs = [];
-
-window.setDashTab = function(tab) {
-  dashTab = tab;
-  renderAccount();
-};
-
-window.setOrderFilter = function(st) {
-  orderStatusFilter = st;
-  ordersPage = 0;
-  renderAccount();
-};
-
-window.setOrdersPage = function(p) {
-  ordersPage = p;
-  renderAccount();
-};
+window.setDashTab = function(tab) { dashTab = tab; renderAccount(); };
+window.setOrderFilter = function(st) { orderStatusFilter = st; ordersPage = 0; renderAccount(); };
+window.setOrdersPage = function(p) { ordersPage = p; renderAccount(); };
 
 window.saveUserProfile = async function() {
   if (!currentUser) return;
@@ -1062,10 +1179,11 @@ function renderAccount() {
         : `<button class="btn-3d btn-gold" style="width:100%;" onclick="window.handleEmailRegister()">${t('regBtn')}</button>`
       }
     `;
-    dashEl.innerHTML = `<div class="card-3d" style="text-align:center;color:#6e5e54;">${t('ordersLoginMsg')}</div>`;
+    dashEl.innerHTML = `<div class="card-3d" style="text-align:center;color:#6b5b4f;">${t('ordersLoginMsg')}</div>`;
     return;
   }
 
+  const dpUrl = getUserAvatarUrl();
   if (nameEl) nameEl.textContent = currentUser.displayName || currentUser.email || 'Customer';
   if (ptsEl) ptsEl.textContent = `${chaiStamps} / 7 ☕`;
   if (walEl) walEl.textContent = `₹${Number(walletBal).toFixed(2)}`;
@@ -1073,10 +1191,10 @@ function renderAccount() {
   authCard.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="${esc(currentUser.photoURL || 'logo.png')}" style="width:44px;height:44px;border-radius:999px;object-fit:cover;border:1.5px solid #c59b27;" />
+        <img src="${esc(dpUrl)}" style="width:46px;height:46px;border-radius:999px;object-fit:cover;border:2px solid #c59b27;" />
         <div>
-          <div style="font-weight:800;color:#231812;">${esc(currentUser.displayName || 'Customer')}</div>
-          <div style="font-size:11px;color:#6e5e54;">${esc(currentUser.email || '')}</div>
+          <div style="font-weight:800;color:#1f1610;">${esc(currentUser.displayName || 'Customer')}</div>
+          <div style="font-size:11px;color:#6b5b4f;">${esc(currentUser.email || '')}</div>
         </div>
       </div>
       <button class="chip-btn" onclick="window.signOutUser()">${t('logoutBtn')}</button>
@@ -1104,7 +1222,7 @@ function renderAccount() {
       ? userOrders
       : userOrders.filter(o => String(o.status || '').toLowerCase().includes(orderStatusFilter.toLowerCase()));
     if (!filtered.length) {
-      bodyHtml = fHtml + `<div class="card-3d" style="text-align:center;color:#6e5e54;">${t('noOrdersMsg')}</div>`;
+      bodyHtml = fHtml + `<div class="card-3d" style="text-align:center;color:#6b5b4f;">${t('noOrdersMsg')}</div>`;
     } else {
       const perPage = 4;
       const start = ordersPage * perPage;
@@ -1119,9 +1237,9 @@ function renderAccount() {
               <strong style="color:#d35400;">#${esc(o.orderId || o.id.slice(0, 8))}</strong>
               <span class="live-pill live-pill-light" style="font-size:10px;">${esc(o.status || 'Confirmed')}</span>
             </div>
-            <div style="font-size:13px;font-weight:700;color:#231812;">${esc(itemsTxt)}</div>
+            <div style="font-size:13px;font-weight:700;color:#1f1610;">${esc(itemsTxt)}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;">
-              <span style="color:#6e5e54;">${esc(formatOrderDT(o))}</span>
+              <span style="color:#6b5b4f;">${esc(formatOrderDT(o))}</span>
               ${amt ? `<strong style="color:#27ae60;">₹${esc(amt)}</strong>` : ''}
             </div>
           </div>`;
@@ -1134,7 +1252,7 @@ function renderAccount() {
   } else if (dashTab === 'chaipass') {
     const slots = Array.from({ length: 7 }, (_, idx) => {
       const filled = (idx + 1) <= chaiStamps;
-      return `<div style="padding:10px 4px;border-radius:12px;text-align:center;border:1.5px ${filled ? 'solid #27ae60;background:#eafaf1;color:#27ae60' : 'dashed #ebdccb;background:#fbf7ee;color:#6e5e54'};font-weight:800;font-size:12px;">
+      return `<div style="padding:10px 4px;border-radius:12px;text-align:center;border:1.5px ${filled ? 'solid #27ae60;background:#eafaf1;color:#27ae60' : 'dashed #eadcc9;background:#fbf7ee;color:#6b5b4f'};font-weight:800;font-size:12px;">
         <div style="font-size:18px;">${filled ? '☕' : '○'}</div>
         <div>${filled ? '✓' : idx + 1}</div>
       </div>`;
@@ -1142,23 +1260,23 @@ function renderAccount() {
     bodyHtml = `
       <div class="card-3d">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong style="color:#231812;">${lang === 'hi' ? '7-स्टैम्प चाय पास' : '7-Stamp Chai Pass'}</strong>
+          <strong style="color:#1f1610;">${lang === 'hi' ? '7-स्टैम्प चाय पास' : '7-Stamp Chai Pass'}</strong>
           <span class="live-pill live-pill-light">${chaiStamps} / 7</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px;">${slots}</div>
-        <div style="font-size:13px;font-weight:700;color:#231812;">
+        <div style="font-size:13px;font-weight:700;color:#1f1610;">
           ${chaiStamps >= 7
             ? (lang === 'hi' ? '7 / 7 पूरे हुए! काउंटर पर अपना चाय पास दिखाएं ☕❤️' : '7 / 7 Complete! Show Chai Pass at counter ☕❤️')
             : (lang === 'hi' ? `आपके ${chaiStamps} / 7 विज़िट पूरे हुए — ${7 - chaiStamps} और बाकी!` : `${chaiStamps} / 7 visits done — ${7 - chaiStamps} more to go!`)}
         </div>
-        <div style="font-size:12px;color:#6e5e54;margin-top:6px;">${lang === 'hi' ? 'कुल विज़िट' : 'Total Visits'}: <strong>${chaiVisits}</strong> • ID: <strong>${esc(currentUser.uid.slice(0, 8))}</strong></div>
+        <div style="font-size:12px;color:#6b5b4f;margin-top:6px;">${lang === 'hi' ? 'कुल विज़िट' : 'Total Visits'}: <strong>${chaiVisits}</strong> • ID: <strong>${esc(currentUser.uid.slice(0, 8))}</strong></div>
       </div>`;
   } else if (dashTab === 'wallet') {
     bodyHtml = `
       <div class="card-3d">
-        <div style="font-size:12px;color:#6e5e54;">${lang === 'hi' ? 'मौजूदा वॉलेट बैलेंस' : 'Current Wallet Balance'}</div>
+        <div style="font-size:12px;color:#6b5b4f;">${lang === 'hi' ? 'मौजूदा वॉलेट बैलेंस' : 'Current Wallet Balance'}</div>
         <div style="font-size:32px;font-weight:800;color:#27ae60;margin:4px 0;">₹${Number(walletBal).toFixed(2)}</div>
-        <div style="font-size:11px;color:#6e5e54;margin-bottom:12px;">User ID: ${esc(currentUser.uid.slice(0, 12))}...</div>
+        <div style="font-size:11px;color:#6b5b4f;margin-bottom:12px;">User ID: ${esc(currentUser.uid.slice(0, 12))}...</div>
         <button class="btn-3d btn-gold" style="width:100%;" onclick="window.openWalletSheet()">💳 ${lang === 'hi' ? 'वॉलेट रिचार्ज करें (5% बोनस)' : 'Recharge Wallet (5% Bonus)'}</button>
       </div>`;
   } else if (dashTab === 'tokens') {
@@ -1171,14 +1289,14 @@ function renderAccount() {
           <div class="card-3d" style="display:flex;justify-content:space-between;align-items:center;">
             <div>
               <strong style="color:#d35400;">#${esc(tk.token || tk.id.slice(0, 6))}</strong>
-              <div style="font-size:11px;color:#6e5e54;">${esc(formatOrderDT(tk))}</div>
+              <div style="font-size:11px;color:#6b5b4f;">${esc(formatOrderDT(tk))}</div>
             </div>
             <div style="text-align:right;">
               <strong style="color:#27ae60;">₹${esc(tk.amount || 0)}</strong>
-              <div style="font-size:11px;color:#6e5e54;">${esc(tk.status || 'Active')}</div>
+              <div style="font-size:11px;color:#6b5b4f;">${esc(tk.status || 'Active')}</div>
             </div>
           </div>`).join('')
-      : `<div class="card-3d" style="text-align:center;color:#6e5e54;">${lang === 'hi' ? 'अभी कोई टोकन नहीं है।' : 'No tokens yet.'}</div>`;
+      : `<div class="card-3d" style="text-align:center;color:#6b5b4f;">${lang === 'hi' ? 'अभी कोई टोकन नहीं है।' : 'No tokens yet.'}</div>`;
     bodyHtml = `
       <div class="card-3d">
         <div style="font-weight:800;color:#d35400;margin-bottom:8px;">${lang === 'hi' ? 'नया टोकन लें (UPI)' : 'Buy New Token (UPI)'}</div>
@@ -1187,7 +1305,15 @@ function renderAccount() {
   } else if (dashTab === 'profile') {
     bodyHtml = `
       <div class="card-3d">
-        <div style="font-weight:800;color:#231812;margin-bottom:10px;">${lang === 'hi' ? 'प्रोफ़ाइल सेटिंग्स' : 'Profile Settings'}</div>
+        <div style="font-weight:800;color:#1f1610;margin-bottom:12px;text-align:center;">${lang === 'hi' ? 'प्रोफ़ाइल सेटिंग्स' : 'Profile Settings'}</div>
+        <div class="dp-edit-wrap">
+          <img id="dpPreviewImg" src="${esc(dpUrl)}" alt="DP" />
+          <label class="dp-cam-btn" for="dpFileInput" title="Change DP">📷</label>
+          <input id="dpFileInput" type="file" accept="image/*" hidden onchange="window.onDpSelected(this)" />
+        </div>
+        <div style="text-align:center;font-size:11.5px;color:#d35400;font-weight:700;margin-bottom:12px;">
+          ${lang === 'hi' ? '📷 आइकन दबाकर प्रोफ़ाइल फोटो (DP) बदलें' : '📷 Tap camera icon to change profile photo'}
+        </div>
         <input id="profNameIn" class="app-input" value="${esc(currentUser.displayName || '')}" placeholder="${lang === 'hi' ? 'आपका नाम' : 'Full Name'}" />
         <input id="profPhoneIn" class="app-input" type="tel" value="${esc(userPhone)}" placeholder="${lang === 'hi' ? 'मोबाइल नंबर' : 'Mobile Number'}" />
         <input class="app-input" value="${esc(currentUser.email || '')}" readonly style="opacity:0.7;" />
@@ -1200,10 +1326,10 @@ function renderAccount() {
 
 window.openTrackSheet = function() {
   window.openSheet(`
-    <div class="display-font" style="font-size:22px;color:#231812;font-weight:800;margin-bottom:8px;">${lang === 'hi' ? 'ऑर्डर ट्रैक करें 📦' : 'Track Order 📦'}</div>
-    <div style="font-size:12px;color:#6e5e54;margin-bottom:10px;">${lang === 'hi' ? 'अपना ऑर्डर ID डालें या खाता टैब में लॉगिन करके सभी ऑर्डर देखें।' : 'Enter your Order ID or login to Account tab to view all orders.'}</div>
+    <div style="font-size:20px;color:#1f1610;font-weight:800;margin-bottom:8px;">${lang === 'hi' ? 'ऑर्डर ट्रैक करें 📦' : 'Track Order 📦'}</div>
+    <div style="font-size:12px;color:#6b5b4f;margin-bottom:10px;">${lang === 'hi' ? 'अपना ऑर्डर ID डालें या खाता टैब में लॉगिन करके सभी ऑर्डर देखें।' : 'Enter your Order ID or login to Account tab to view all orders.'}</div>
     <input id="trackIdInp" class="app-input" placeholder="${lang === 'hi' ? 'ऑर्डर ID दर्ज करें...' : 'Enter Order ID...'}" />
-    <button class="btn-3d btn-gold" style="width:100%;" onclick="window.switchTab('account');window.closeSheet();">${lang === 'hi' ? 'मेरे ऑर्डर्स देखें' : 'View My Orders'}</button>
+    <button class="btn-3d btn-gold" style="width:100%;" onclick="window.openAccountSection('orders');window.closeSheet();">${lang === 'hi' ? 'मेरे ऑर्डर्स देखें' : 'View My Orders'}</button>
   `);
 };
 
@@ -1211,17 +1337,20 @@ onAuthStateChanged(auth, async (user) => {
   dashUnsubs.forEach(fn => { try { fn(); } catch {} });
   dashUnsubs = [];
   currentUser = user;
-  const avBtn = document.getElementById('topAvatarBtn');
-  if (avBtn) {
-    avBtn.innerHTML = user && user.photoURL
-      ? `<img src="${esc(user.photoURL)}" alt="User" />`
-      : '<span>👤</span>';
-  }
   if (user) {
+    userPhotoData = localStorage.getItem('bs_dp_' + user.uid) || '';
     try {
       const uSnap = await getDoc(doc(db, 'users', user.uid));
-      if (uSnap.exists()) userPhone = uSnap.data().phone || '';
+      if (uSnap.exists()) {
+        const d = uSnap.data();
+        userPhone = d.phone || '';
+        if (d.photoData) {
+          userPhotoData = d.photoData;
+          localStorage.setItem('bs_dp_' + user.uid, d.photoData);
+        }
+      }
     } catch {}
+    updateTopAvatar();
     dashUnsubs.push(onSnapshot(doc(db, 'swad_wallets', user.uid), (snap) => {
       walletBal = snap.exists() ? (Number(snap.data().balance) || 0) : 0;
       renderAccount();
@@ -1231,8 +1360,7 @@ onAuthStateChanged(auth, async (user) => {
         chaiStamps = Math.max(0, Math.min(7, Number(snap.data().stamps) || 0));
         chaiVisits = Number(snap.data().totalVisits) || 0;
       } else {
-        chaiStamps = 0;
-        chaiVisits = 0;
+        chaiStamps = 0; chaiVisits = 0;
       }
       renderAccount();
     }, () => {}));
@@ -1245,29 +1373,21 @@ onAuthStateChanged(auth, async (user) => {
       renderAccount();
     }, () => {}));
   } else {
-    walletBal = 0;
-    chaiStamps = 0;
-    chaiVisits = 0;
-    userOrders = [];
-    userTokens = [];
-    userPhone = '';
+    walletBal = 0; chaiStamps = 0; chaiVisits = 0;
+    userOrders = []; userTokens = []; userPhone = ''; userPhotoData = '';
+    updateTopAvatar();
   }
   renderAccount();
 });
 
-// ---------- Boot ----------
+// ---------- Boot & Smart Android Back ----------
 let lastBackPress = 0;
-
 function handleAndroidBack() {
   const sheet = document.getElementById('sheetBackdrop');
-  if (sheet && sheet.classList.contains('open')) {
-    window.closeSheet();
-    return;
-  }
+  if (sheet && sheet.classList.contains('open')) { window.closeSheet(); return; }
   if (navHistory.length > 1) {
     navHistory.pop();
-    const prev = navHistory[navHistory.length - 1] || 'home';
-    window.switchTab(prev, false);
+    window.switchTab(navHistory[navHistory.length - 1] || 'home', false);
     return;
   }
   if (currentTab !== 'home') {
@@ -1285,14 +1405,13 @@ function handleAndroidBack() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  setTimeout(() => document.getElementById('splashScreen')?.classList.add('hide'), 900);
+  setTimeout(() => document.getElementById('splashScreen')?.classList.add('hide'), 950);
   renderShayari();
   applyLang();
   setInterval(updateClockAndStatus, 1000);
   loadShopTimings();
   loadWeather();
   setInterval(() => window.refreshMenus(true), 60000);
-
   if (window.Capacitor?.Plugins?.App?.addListener) {
     window.Capacitor.Plugins.App.addListener('backButton', handleAndroidBack);
   }
