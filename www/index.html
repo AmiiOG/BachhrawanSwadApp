@@ -37,6 +37,11 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <button id="themeToggleBtn" class="icon-box-btn" onclick="window.toggleTheme()" title="Theme" style="width:32px;height:32px;font-size:15px;">🌙</button>
+          <button class="icon-box-btn" onclick="window.openNotifSheet()" title="Notifications" style="width:32px;height:32px;font-size:15px;">
+            <span>🔔</span>
+            <span id="notifDot" class="cart-count-pill show" style="min-width:8px;height:8px;padding:0;top:2px;right:2px;"></span>
+          </button>
           <div id="langToggle" class="lang-pill" onclick="window.toggleLang()" title="Language">
             <span id="langHi" class="active">हिन्दी</span>
             <span id="langEn">EN</span>
@@ -53,6 +58,7 @@
       <div class="topbar-search">
         <span>🔍</span>
         <input id="globalSearchInput" type="search" placeholder="समोसा, चाय, लड्डू खोजें..." oninput="window.onGlobalSearch(this.value)" />
+        <button id="voiceMicBtn" class="mic-btn" onclick="window.startVoiceSearch()" title="Voice Search">🎤</button>
       </div>
     </header>
 
@@ -60,6 +66,34 @@
     <main id="appViews" class="app-views">
       <!-- TAB 1: HOME -->
       <section id="tab-home" class="tab-pane active">
+        <!-- Instagram-Style Circular Story / Quick Category Bar -->
+        <div class="story-bar">
+          <div class="story-item" onclick="window.switchTab('menu')">
+            <div class="story-ring"><div class="story-inner">🔥</div></div>
+            <div class="story-lbl" data-i18n="stLive">लाइव मेनू</div>
+          </div>
+          <div class="story-item" onclick="window.openShopCat('Snacks')">
+            <div class="story-ring"><div class="story-inner">🥟</div></div>
+            <div class="story-lbl" data-i18n="stPakoda">पकौड़ा/नाश्ता</div>
+          </div>
+          <div class="story-item" onclick="window.openShopCat('Sweets')">
+            <div class="story-ring"><div class="story-inner">🍮</div></div>
+            <div class="story-lbl" data-i18n="stSweets">मिठाइयाँ</div>
+          </div>
+          <div class="story-item" onclick="window.openShopCat('Fast Food')">
+            <div class="story-ring"><div class="story-inner">🍜</div></div>
+            <div class="story-lbl" data-i18n="stFast">फ़ास्ट फ़ूड</div>
+          </div>
+          <div class="story-item" onclick="window.openPartySheet()">
+            <div class="story-ring"><div class="story-inner">🎉</div></div>
+            <div class="story-lbl" data-i18n="stParty">पार्टी ऑर्डर</div>
+          </div>
+          <div class="story-item" onclick="window.openMaps()">
+            <div class="story-ring"><div class="story-inner">📍</div></div>
+            <div class="story-lbl" data-i18n="stMap">रास्ता देखें</div>
+          </div>
+        </div>
+
         <!-- Live Shop Status & Animated Countdown -->
         <div class="card-3d status-hero">
           <div class="status-top-row">
@@ -88,6 +122,21 @@
               <div id="tCountdownLabel" class="label" data-i18n="nextChangeLbl">अगला बदलाव</div>
               <div id="tCountdownVal" class="val">--:--:--</div>
             </div>
+          </div>
+        </div>
+
+        <!-- GPS Distance & 1-Tap Google Maps Strip -->
+        <div class="gps-strip">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:22px;">📍</span>
+            <div>
+              <div id="gpsDistText" style="font-size:13px;font-weight:800;color:var(--brand-dark);" data-i18n="gpsLoading">दुकान: लालगंज रोड, बछरावाँ</div>
+              <div style="font-size:11px;color:var(--text-muted);" data-i18n="gpsSub">GPS दूरी देखने के लिए टैप करें</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="chip-btn" style="background:var(--bg-cream);color:var(--brand-dark);border:1px solid var(--border-soft);" onclick="window.detectShopDistance()">📏</button>
+            <button class="chip-btn" onclick="window.openMaps()" data-i18n="mapsBtn">रास्ता ›</button>
           </div>
         </div>
 
@@ -120,9 +169,9 @@
             <div class="quick-icon">🍽️</div>
             <div class="quick-label" data-i18n="qLiveMenu">लाइव मेनू</div>
           </div>
-          <div class="quick-tile" onclick="window.switchTab('shop')">
-            <div class="quick-icon">🛍️</div>
-            <div class="quick-label" data-i18n="qShop">दुकान</div>
+          <div class="quick-tile" onclick="window.openPartySheet()">
+            <div class="quick-icon">🎉</div>
+            <div class="quick-label" data-i18n="qParty">पार्टी ऑर्डर</div>
           </div>
           <div class="quick-tile" onclick="window.openAccountSection('chaipass')">
             <div class="quick-icon">🎫</div>

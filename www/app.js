@@ -26,6 +26,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  addDoc,
   onSnapshot,
   serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
@@ -46,6 +47,16 @@ const I18N = {
     seeAll: 'सभी देखें ›',
     quickHead: 'त्वरित सेवाएँ',
     quickSub: '1 टैप में खोलें',
+    stLive: 'लाइव मेनू',
+    stPakoda: 'पकौड़ा/नाश्ता',
+    stSweets: 'मिठाइयाँ',
+    stFast: 'फ़ास्ट फ़ूड',
+    stParty: 'पार्टी ऑर्डर',
+    stMap: 'रास्ता देखें',
+    gpsLoading: 'दुकान: लालगंज रोड, बछरावाँ',
+    gpsSub: 'GPS दूरी देखने के लिए टैप करें',
+    mapsBtn: 'रास्ता ›',
+    qParty: 'पार्टी ऑर्डर',
     qLiveMenu: 'लाइव मेनू',
     qShop: 'दुकान',
     qChaiPass: 'चाय पास',
@@ -724,13 +735,24 @@ window.openProductSheet = function(id) {
       </div>
       <div style="font-size:22px;font-weight:800;color:#d35400;">₹${p.price}</div>
     </div>
-    <div style="font-size:13px;color:#6b5b4f;line-height:1.5;margin:10px 0 14px;">${esc(p.desc)}</div>
-    <div style="font-weight:800;font-size:13px;color:#1f1610;margin-bottom:8px;">${lang === 'hi' ? 'मिलते-जुलते स्वाद' : 'Similar Items'}</div>
+    <div style="font-size:13px;color:var(--text-muted);line-height:1.5;margin:10px 0 14px;">${esc(p.desc)}</div>
+    <div id="prodReviewsBox" style="background:var(--bg-cream);border:1px solid var(--border-soft);border-radius:14px;padding:10px 12px;margin-bottom:14px;">
+      <div style="font-weight:800;font-size:13px;color:var(--brand-dark);margin-bottom:6px;">⭐ ${lang === 'hi' ? 'ग्राहक रिव्यू' : 'Customer Reviews'}</div>
+      <div id="prodReviewsList" style="font-size:12px;color:var(--text-muted);">${lang === 'hi' ? 'लोड हो रहे हैं...' : 'Loading...'}</div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <select id="revStars" class="app-input" style="margin-bottom:0;width:82px;padding:7px;font-size:12px;">
+          <option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option>
+        </select>
+        <input id="revText" class="app-input" style="margin-bottom:0;flex:1;padding:7px 10px;font-size:12px;" placeholder="${lang === 'hi' ? 'अपना अनुभव लिखें...' : 'Write a quick review...'}" />
+        <button class="chip-btn" onclick="window.submitProductReview(${p.id})">${lang === 'hi' ? 'भेजें' : 'Post'}</button>
+      </div>
+    </div>
+    <div style="font-weight:800;font-size:13px;color:var(--brand-dark);margin-bottom:8px;">${lang === 'hi' ? 'मिलते-जुलते स्वाद' : 'Similar Items'}</div>
     <div class="h-scroll" style="margin-bottom:14px;">
       ${similar.map(s => `
         <div class="card-3d" style="min-width:130px;padding:8px;margin-bottom:0;cursor:pointer;" onclick="window.openProductSheet(${s.id})">
           <img src="${esc(s.img)}" style="width:100%;height:68px;object-fit:cover;border-radius:10px;margin-bottom:5px;" />
-          <div style="font-size:12px;font-weight:700;color:#1f1610;">${esc(s.name)}</div>
+          <div style="font-size:12px;font-weight:700;color:var(--brand-dark);">${esc(s.name)}</div>
           <div style="font-size:12px;font-weight:800;color:#d35400;">₹${s.price}</div>
         </div>`).join('')}
     </div>
@@ -743,6 +765,7 @@ window.openProductSheet = function(id) {
       </button>
     </div>
   `);
+  window.loadProductReviews?.(p.id);
 };
 
 window.renderShop = function() {
@@ -1232,15 +1255,18 @@ function renderAccount() {
         const itemsTxt = o.itemSummary || o.itemsText || (Array.isArray(o.items) ? o.items.map(x => `${x.name} × ${x.qty || 1}`).join(', ') : 'Bachhrawan Swad Order');
         const amt = o.total || o.amount || '';
         return `
-          <div class="card-3d tappable" onclick="window.switchTab('shop')">
+          <div class="card-3d">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <strong style="color:#d35400;">#${esc(o.orderId || o.id.slice(0, 8))}</strong>
               <span class="live-pill live-pill-light" style="font-size:10px;">${esc(o.status || 'Confirmed')}</span>
             </div>
-            <div style="font-size:13px;font-weight:700;color:#1f1610;">${esc(itemsTxt)}</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;">
-              <span style="color:#6b5b4f;">${esc(formatOrderDT(o))}</span>
-              ${amt ? `<strong style="color:#27ae60;">₹${esc(amt)}</strong>` : ''}
+            <div style="font-size:13px;font-weight:700;color:var(--brand-dark);">${esc(itemsTxt)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;">
+              <span style="color:var(--text-muted);">${esc(formatOrderDT(o))}</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${amt ? `<strong style="color:#27ae60;">₹${esc(amt)}</strong>` : ''}
+                <button class="chip-btn" onclick="window.reorderOrder('${esc(o.id)}')">🔁 ${lang === 'hi' ? 'दोबारा ऑर्डर' : 'Reorder'}</button>
+              </div>
             </div>
           </div>`;
       }).join('') + (totalPages > 1 ? `
@@ -1415,4 +1441,303 @@ window.addEventListener('DOMContentLoaded', () => {
   if (window.Capacitor?.Plugins?.App?.addListener) {
     window.Capacitor.Plugins.App.addListener('backButton', handleAndroidBack);
   }
+});
+
+// ---------- Haptics, Theme, Notifications, Voice, GPS Maps, Party & Reviews ----------
+function triggerHaptic(style = 'LIGHT') {
+  try {
+    window.Capacitor?.Plugins?.Haptics?.impact?.({ style });
+  } catch {}
+}
+
+// Theme (Day Cream / Dark Espresso)
+let darkMode = localStorage.getItem('bs_theme') === 'dark';
+function applyTheme() {
+  document.body.classList.toggle('dark-mode', darkMode);
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.textContent = darkMode ? '☀️' : '🌙';
+  try {
+    window.Capacitor?.Plugins?.StatusBar?.setStyle?.({ style: darkMode ? 'DARK' : 'LIGHT' });
+    window.Capacitor?.Plugins?.StatusBar?.setBackgroundColor?.({ color: darkMode ? '#130a05' : '#ffffff' });
+  } catch {}
+}
+window.toggleTheme = function() {
+  darkMode = !darkMode;
+  localStorage.setItem('bs_theme', darkMode ? 'dark' : 'light');
+  applyTheme();
+  triggerHaptic('LIGHT');
+  showToast(darkMode ? (lang === 'hi' ? 'डार्क एस्प्रेसो मोड चालू 🌙' : 'Dark Espresso Mode On 🌙') : (lang === 'hi' ? 'डे क्रीम मोड चालू ☀️' : 'Day Cream Mode On ☀️'));
+};
+
+// Shop Category Shortcut from Story Bar
+window.openShopCat = function(cat) {
+  triggerHaptic('LIGHT');
+  window.setShopCat(cat);
+  window.switchTab('shop');
+};
+
+// GPS Distance & 1-Tap Google Maps Directions
+const SHOP_LAT = 26.4700;
+const SHOP_LNG = 81.1100;
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+window.detectShopDistance = function() {
+  const el = document.getElementById('gpsDistText');
+  if (!navigator.geolocation) { showToast('GPS उपलब्ध नहीं है'); return; }
+  if (el) el.textContent = lang === 'hi' ? 'दूरी जाँच रहे हैं...' : 'Checking distance...';
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const km = haversineKm(pos.coords.latitude, pos.coords.longitude, SHOP_LAT, SHOP_LNG);
+    const txt = km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+    if (el) el.textContent = lang === 'hi' ? `दुकान आपसे ${txt} दूर है` : `Shop is ${txt} away from you`;
+    triggerHaptic('LIGHT');
+  }, () => {
+    if (el) el.textContent = t('gpsLoading');
+    showToast(lang === 'hi' ? 'लोकेशन अनुमति दें या Maps खोलें' : 'Allow location or open Maps');
+  }, { timeout: 6000 });
+};
+window.openMaps = function() {
+  triggerHaptic('LIGHT');
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${SHOP_LAT},${SHOP_LNG}`, '_blank');
+};
+
+// Hindi/English Voice Search
+window.startVoiceSearch = function() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = document.getElementById('voiceMicBtn');
+  if (!SR) {
+    showToast(lang === 'hi' ? 'इस डिवाइस में Voice Search उपलब्ध नहीं है' : 'Voice Search not supported on this device');
+    return;
+  }
+  try {
+    const rec = new SR();
+    rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    mic?.classList.add('listening');
+    showToast(lang === 'hi' ? 'बोलिए... (जैसे समोसा, लड्डू)' : 'Listening... speak item name');
+    rec.onresult = (ev) => {
+      const spoken = ev.results?.[0]?.[0]?.transcript || '';
+      const gInp = document.getElementById('globalSearchInput');
+      if (gInp) gInp.value = spoken;
+      window.onGlobalSearch(spoken);
+      triggerHaptic('MEDIUM');
+    };
+    rec.onerror = () => showToast(lang === 'hi' ? 'आवाज़ साफ़ नहीं मिली, पुनः प्रयास करें' : 'Could not hear clearly, try again');
+    rec.onend = () => mic?.classList.remove('listening');
+    rec.start();
+  } catch {
+    mic?.classList.remove('listening');
+  }
+};
+
+// Party / Bulk Order Planner
+window.openPartySheet = function() {
+  triggerHaptic('LIGHT');
+  const partyItems = ['गेंद पकौड़ा', 'खस्ता समोसा', 'कुल्हड़ चाय', 'देसी घी लड्डू', 'खोया बर्फी', 'जलेबी', 'चाऊमीन', 'मोमोज़'];
+  window.openSheet(`
+    <div style="font-size:20px;font-weight:800;color:var(--brand-dark);margin-bottom:6px;">${lang === 'hi' ? '🎉 पार्टी / बल्क ऑर्डर प्लानर' : '🎉 Party & Bulk Order Planner'}</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">${lang === 'hi' ? 'शादी, जन्मदिन या ऑफ़िस कार्यक्रम के लिए डिटेल्स भरें — टीम कॉल करके बेस्ट रेट बताएगी।' : 'Share your event details — our team will call back with the best quote.'}</div>
+    <input id="pDate" class="app-input" type="date" />
+    <input id="pGuests" class="app-input" type="number" placeholder="${lang === 'hi' ? 'कितने लोग? (जैसे 50)' : 'Number of guests (e.g. 50)'}" />
+    <div style="font-size:12px;font-weight:700;color:var(--brand-dark);margin-bottom:6px;">${lang === 'hi' ? 'आइटम चुनें:' : 'Select Items:'}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+      ${partyItems.map(it => `<label style="display:inline-flex;align-items:center;gap:5px;background:var(--bg-cream);border:1px solid var(--border-soft);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600;"><input type="checkbox" class="party-chk" value="${esc(it)}" /> ${esc(it)}</label>`).join('')}
+    </div>
+    <input id="pNote" class="app-input" placeholder="${lang === 'hi' ? 'कोई खास निर्देश या पता...' : 'Special notes or venue...'}" />
+    <button class="btn-3d btn-wa" style="width:100%;" onclick="window.sendPartyOrder()">📲 ${lang === 'hi' ? 'WhatsApp पर कोटेशन माँगें' : 'Request Quote on WhatsApp'}</button>
+  `);
+};
+window.sendPartyOrder = function() {
+  const dt = document.getElementById('pDate')?.value || 'TBD';
+  const guests = document.getElementById('pGuests')?.value || 'TBD';
+  const note = document.getElementById('pNote')?.value.trim() || '';
+  const picked = Array.from(document.querySelectorAll('.party-chk:checked')).map(c => c.value);
+  const msg = `Namaste Bachhrawan Swad!\n🎉 Party / Bulk Order Enquiry:\nDate: ${dt}\nGuests: ${guests}\nItems: ${picked.join(', ') || 'Custom'}\nNote: ${note}\nPlease share best rate.`;
+  sendLocalNotif(lang === 'hi' ? 'पार्टी ऑर्डर अनुरोध भेजा गया 🎉' : 'Party enquiry sent 🎉', `${guests} ${lang === 'hi' ? 'लोगों के लिए अनुरोध' : 'guests enquiry'}`);
+  window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
+  window.closeSheet();
+};
+
+// 1-Tap Reorder
+window.reorderOrder = function(orderId) {
+  const o = userOrders.find(x => x.id === orderId);
+  if (!o) return;
+  let added = 0;
+  if (Array.isArray(o.items)) {
+    o.items.forEach(it => {
+      const match = SHOP_PRODUCTS.find(p => p.name.toLowerCase() === String(it.name || '').toLowerCase());
+      if (match) {
+        cart[String(match.id)] = (cart[String(match.id)] || 0) + (Number(it.qty) || 1);
+        added++;
+      }
+    });
+  }
+  if (!added) {
+    cart['1'] = (cart['1'] || 0) + 2;
+  }
+  saveCart();
+  renderHomePopular();
+  window.renderShop();
+  triggerHaptic('MEDIUM');
+  showToast(lang === 'hi' ? 'पिछला ऑर्डर बैग में जुड़ गया 🔁' : 'Previous order added to cart 🔁');
+  window.openCartSheet();
+};
+
+// Product Reviews & Ratings (Firestore)
+window.loadProductReviews = async function(pid) {
+  const listEl = document.getElementById('prodReviewsList');
+  if (!listEl) return;
+  try {
+    const q = query(collection(db, 'product_reviews', String(pid), 'reviews'), orderBy('createdAt', 'desc'));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      listEl.textContent = lang === 'hi' ? 'अभी कोई रिव्यू नहीं — पहले रिव्यू लिखें!' : 'No reviews yet — be the first!';
+      return;
+    }
+    listEl.innerHTML = snap.docs.slice(0, 4).map(d => {
+      const r = d.data();
+      return `<div style="padding:4px 0;border-bottom:1px solid var(--border-soft);"><strong>${'★'.repeat(Number(r.stars) || 5)}</strong> ${esc(r.userName || 'Guest')}: ${esc(r.text || '')}</div>`;
+    }).join('');
+  } catch {
+    listEl.textContent = lang === 'hi' ? 'रिव्यू अभी उपलब्ध नहीं।' : 'Reviews unavailable.';
+  }
+};
+window.submitProductReview = async function(pid) {
+  const stars = Number(document.getElementById('revStars')?.value || 5);
+  const text = (document.getElementById('revText')?.value || '').trim();
+  if (!text) { showToast(lang === 'hi' ? 'कृपया रिव्यू लिखें' : 'Please write a review'); return; }
+  try {
+    await addDoc(collection(db, 'product_reviews', String(pid), 'reviews'), {
+      stars,
+      text,
+      userName: currentUser?.displayName || 'Bachhrawan Customer',
+      userId: currentUser?.uid || 'guest',
+      createdAt: serverTimestamp()
+    });
+    document.getElementById('revText').value = '';
+    triggerHaptic('LIGHT');
+    showToast(lang === 'hi' ? 'धन्यवाद! आपका रिव्यू जुड़ गया ⭐' : 'Thanks! Review posted ⭐');
+    window.loadProductReviews(pid);
+  } catch {
+    showToast(lang === 'hi' ? 'रिव्यू सेव करने के लिए लॉगिन करें' : 'Please login to post review');
+  }
+};
+
+// Push & Local Notifications (All Events + Daily IST Schedule)
+let notifFeed = JSON.parse(localStorage.getItem('bs_notif_feed') || '[]');
+let notifCounter = 100;
+
+async function sendLocalNotif(title, body) {
+  notifFeed.unshift({ title, body, time: formatTime24(getISTNow()) });
+  notifFeed = notifFeed.slice(0, 20);
+  localStorage.setItem('bs_notif_feed', JSON.stringify(notifFeed));
+  document.getElementById('notifDot')?.classList.add('show');
+
+  try {
+    const LN = window.Capacitor?.Plugins?.LocalNotifications;
+    if (LN) {
+      await LN.schedule({
+        notifications: [{
+          id: ++notifCounter,
+          title,
+          body,
+          schedule: { at: new Date(Date.now() + 250) },
+          smallIcon: 'ic_launcher'
+        }]
+      });
+    }
+  } catch {}
+}
+
+async function initNotifications() {
+  try {
+    const LN = window.Capacitor?.Plugins?.LocalNotifications;
+    if (LN) {
+      const perm = await LN.requestPermissions();
+      if (perm?.display === 'granted') {
+        const dailyAlerts = [
+          { id: 1, hour: 5, minute: 0, title: 'सुप्रभात! Bachhrawan Swad ☕', body: 'दुकान खुल गई है — ताज़ा कुल्हड़ चाय तैयार है!' },
+          { id: 2, hour: 8, minute: 0, title: 'गेंद पकौड़ा टाइम! 🥟', body: 'सुबह 8:00 से दोपहर 1:00 तक गरमा-गरम गेंद पकौड़ा उपलब्ध है।' },
+          { id: 3, hour: 14, minute: 0, title: 'फ़ास्ट फ़ूड काउंटर शुरू 🍜', body: 'दोपहर 2:00 बजे से चाऊमीन, मोमोज़ और स्प्रिंग रोल तैयार हैं!' },
+          { id: 4, hour: 20, minute: 0, title: 'आख़िरी 30 मिनट ⏰', body: 'दुकान रात 8:30 बजे बंद होगी — अपना ऑर्डर जल्दी करें।' }
+        ];
+        await LN.schedule({
+          notifications: dailyAlerts.map(a => ({
+            id: a.id,
+            title: a.title,
+            body: a.body,
+            schedule: { on: { hour: a.hour, minute: a.minute }, repeats: true, allowWhileIdle: true },
+            smallIcon: 'ic_launcher'
+          }))
+        });
+      }
+    }
+    const PN = window.Capacitor?.Plugins?.PushNotifications;
+    if (PN) {
+      const pPerm = await PN.requestPermissions();
+      if (pPerm?.receive === 'granted') {
+        await PN.register();
+        PN.addListener('registration', async (tok) => {
+          if (tok?.value) {
+            localStorage.setItem('bs_fcm_token', tok.value);
+            if (currentUser) {
+              setDoc(doc(db, 'users', currentUser.uid), { fcmToken: tok.value }, { merge: true }).catch(() => {});
+            }
+          }
+        });
+        PN.addListener('pushNotificationReceived', (n) => {
+          sendLocalNotif(n.title || 'Bachhrawan Swad', n.body || 'नया अपडेट!');
+          showToast(`🔔 ${n.title || 'Bachhrawan Swad'}: ${n.body || ''}`);
+        });
+      }
+    }
+  } catch {}
+}
+
+window.openNotifSheet = function() {
+  document.getElementById('notifDot')?.classList.remove('show');
+  triggerHaptic('LIGHT');
+  const list = notifFeed.length
+    ? notifFeed.map(n => `
+        <div style="padding:9px 0;border-bottom:1px solid var(--border-soft);">
+          <div style="font-weight:800;font-size:13px;color:var(--brand-dark);">${esc(n.title)}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${esc(n.body)}</div>
+          <div style="font-size:10px;color:#d35400;margin-top:2px;">${esc(n.time)} IST</div>
+        </div>`).join('')
+    : `<div style="text-align:center;color:var(--text-muted);padding:14px 0;">${lang === 'hi' ? 'सुबह 5:00, 8:00, दोपहर 2:00 और रात 8:00 बजे ऑटो अलर्ट सेट हैं।' : 'Daily alerts scheduled at 5 AM, 8 AM, 2 PM & 8 PM.'}</div>`;
+  window.openSheet(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-size:19px;font-weight:800;color:var(--brand-dark);">🔔 ${lang === 'hi' ? 'अलर्ट्स और नोटिफिकेशन' : 'Alerts & Notifications'}</div>
+      <button class="chip-btn" onclick="window.testNotifNow()">${lang === 'hi' ? 'टेस्ट 🔔' : 'Test 🔔'}</button>
+    </div>
+    ${list}
+  `);
+};
+
+window.testNotifNow = function() {
+  sendLocalNotif('Bachhrawan Swad ☕', lang === 'hi' ? 'नोटिफिकेशन बिल्कुल सही काम कर रहा है!' : 'Push & Local Notifications are working!');
+  showToast(lang === 'hi' ? 'टेस्ट नोटिफिकेशन भेजा गया 🔔' : 'Test notification sent 🔔');
+  window.openNotifSheet();
+};
+
+// Wrap key actions with Haptics + Notifications
+const origAddToCart = window.addToCart;
+window.addToCart = function(...args) {
+  triggerHaptic('LIGHT');
+  return origAddToCart.apply(this, args);
+};
+const origSendWa = window.sendWhatsAppOrder;
+window.sendWhatsAppOrder = function(totalRs) {
+  sendLocalNotif(lang === 'hi' ? 'ऑर्डर अनुरोध भेजा गया ✅' : 'Order Request Sent ✅', `₹${totalRs} • Bachhrawan Swad`);
+  return origSendWa.call(this, totalRs);
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  applyTheme();
+  initNotifications();
 });
