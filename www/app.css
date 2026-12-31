@@ -848,26 +848,82 @@ input, textarea, select {
   transform: translateX(-50%) translateY(0);
 }
 
-/* ---------- Dark Espresso Mode ---------- */
+/* ---------- Dark Espresso Mode (High Contrast & Clear Visibility) ---------- */
 body.dark-mode {
-  --bg-cream: #130a05;
-  --bg-soft: #1f1109;
-  --white: #22130b;
-  --border-soft: #432719;
-  --brand-dark: #fff7eb;
-  --text-muted: #d6b89c;
-  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --bg-cream: #12100e;
+  --bg-soft: #1e1916;
+  --white: #241e19;
+  --border-soft: #3d3229;
+  --brand-dark: #fff8ef;
+  --text-muted: #e5d2be;
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.42);
 }
 body.dark-mode .app-topbar,
 body.dark-mode .bottom-dock {
-  background: rgba(29, 16, 9, 0.96);
+  background: rgba(24, 19, 15, 0.97);
+  border-color: var(--border-soft);
+}
+body.dark-mode .topbar-search,
+body.dark-mode .app-input,
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+  background: #18130f !important;
+  color: #fff8ef !important;
+  border-color: #4d3d30 !important;
+}
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+  color: #b8a492 !important;
+}
+body.dark-mode .icon-box-btn,
+body.dark-mode .lang-pill,
+body.dark-mode .avatar-btn,
+body.dark-mode .mic-btn,
+body.dark-mode .story-inner {
+  background: #2c231c;
+  color: #fff8ef;
+  border-color: #4d3d30;
+}
+body.dark-mode .lang-pill span {
+  color: #e5d2be;
+}
+body.dark-mode .lang-pill span.active {
+  color: #ffffff;
+}
+body.dark-mode .modal-sheet,
+body.dark-mode .sheet-card {
+  background: #221c17;
+  color: #fff8ef;
+  border: 1px solid #3d3229;
+}
+body.dark-mode .btn-ghost {
+  background: #2e251e;
+  color: #fff8ef;
+  border-color: #4d3d30;
+}
+body.dark-mode .shayari-box {
+  background: #1b1511;
+  color: #fff8ef;
+  border-color: #4d3d30;
 }
 body.dark-mode .segmented {
-  background: #1a0e07;
+  background: #18130f;
+  border-color: #3d3229;
+}
+body.dark-mode .seg-btn {
+  color: #e5d2be;
+}
+body.dark-mode .seg-btn.active {
+  background: var(--brand-orange);
+  color: #ffffff;
 }
 body.dark-mode .weather-strip {
   background: linear-gradient(125deg, #1b2838 0%, #172030 65%, #2a180d 100%);
   border-color: #2b4560;
+}
+body.dark-mode .weather-temp {
+  color: #ffffff;
 }
 body.dark-mode .weather-desc,
 body.dark-mode .weather-cta {
@@ -878,16 +934,40 @@ body.dark-mode .weather-icon-3d {
   background: rgba(56, 189, 248, 0.16);
 }
 body.dark-mode .quick-icon {
-  background: #311a0e;
-  border-color: #5c321b;
+  background: #312217;
+  border-color: #5c3d28;
+}
+body.dark-mode .dock-item {
+  color: #d6c2ae;
 }
 body.dark-mode .dock-item.active {
-  background: rgba(211, 84, 0, 0.22);
+  background: rgba(211, 84, 0, 0.24);
+  color: #ffb070;
 }
 body.dark-mode .app-toast {
   background: #2b180e;
   color: #ffd57e;
   border: 1px solid #c59b27;
+}
+/* Fallback overrides for any legacy inline light-mode colors */
+body.dark-mode [style*="color:#1f1610"],
+body.dark-mode [style*="color: #1f1610"] {
+  color: #fff8ef !important;
+}
+body.dark-mode [style*="color:#6b5b4f"],
+body.dark-mode [style*="color: #6b5b4f"] {
+  color: #e5d2be !important;
+}
+body.dark-mode [style*="background:#fbf7ee"],
+body.dark-mode [style*="background: #fbf7ee"] {
+  background: #1b1511 !important;
+  border-color: #3d3229 !important;
+}
+body.dark-mode [style*="background:#ffffff"],
+body.dark-mode [style*="background:#fff"],
+body.dark-mode [style*="background: #fff"] {
+  background: #241e19 !important;
+  color: #fff8ef !important;
 }
 
 /* ---------- Voice Search Mic ---------- */

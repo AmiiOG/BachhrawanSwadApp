@@ -66,7 +66,7 @@
     <main id="appViews" class="app-views">
       <!-- TAB 1: HOME -->
       <section id="tab-home" class="tab-pane active">
-        <!-- Instagram-Style Circular Story / Quick Category Bar -->
+        <!-- Quick Category Bar -->
         <div class="story-bar">
           <div class="story-item" onclick="window.switchTab('menu')">
             <div class="story-ring"><div class="story-inner">🔥</div></div>
@@ -87,10 +87,6 @@
           <div class="story-item" onclick="window.openPartySheet()">
             <div class="story-ring"><div class="story-inner">🎉</div></div>
             <div class="story-lbl" data-i18n="stParty">पार्टी ऑर्डर</div>
-          </div>
-          <div class="story-item" onclick="window.openMaps()">
-            <div class="story-ring"><div class="story-inner">📍</div></div>
-            <div class="story-lbl" data-i18n="stMap">रास्ता देखें</div>
           </div>
         </div>
 
@@ -125,6 +121,37 @@
           </div>
         </div>
 
+        <!-- Popular Picks Row (Front & Center) -->
+        <div class="section-head">
+          <h2 data-i18n="popularHead">लोकप्रिय स्वाद</h2>
+          <button onclick="window.switchTab('shop')" data-i18n="seeAll">सभी देखें ›</button>
+        </div>
+        <div id="homePopularRow" class="h-scroll" style="margin-bottom:12px;"></div>
+
+        <!-- Quick Services (1 Clean Row, No Duplicates) -->
+        <div class="section-head">
+          <h2 data-i18n="quickHead">त्वरित सेवाएँ</h2>
+          <span data-i18n="quickSub">1 टैप में खोलें</span>
+        </div>
+        <div class="quick-grid" style="grid-template-columns:repeat(4,1fr);">
+          <div class="quick-tile" onclick="window.openAccountSection('chaipass')">
+            <div class="quick-icon">🎫</div>
+            <div class="quick-label" data-i18n="qChaiPass">चाय पास</div>
+          </div>
+          <div class="quick-tile" onclick="window.openTrackSheet()">
+            <div class="quick-icon">📦</div>
+            <div class="quick-label" data-i18n="qTrack">ऑर्डर ट्रैक</div>
+          </div>
+          <div class="quick-tile" onclick="window.openQuizTab()">
+            <div class="quick-icon">🧠</div>
+            <div class="quick-label" data-i18n="qQuiz">चाय क्विज़</div>
+          </div>
+          <div class="quick-tile" onclick="window.openWishTab()">
+            <div class="quick-icon">💌</div>
+            <div class="quick-label" data-i18n="qWishes">विश बोर्ड</div>
+          </div>
+        </div>
+
         <!-- GPS Distance & 1-Tap Google Maps Strip -->
         <div class="gps-strip">
           <div style="display:flex;align-items:center;gap:10px;">
@@ -152,45 +179,6 @@
           <div class="weather-cta" data-i18n="weatherMore">पूरा मौसम ›</div>
         </div>
 
-        <!-- Digihaat-Style Popular Picks Row -->
-        <div class="section-head">
-          <h2 data-i18n="popularHead">लोकप्रिय स्वाद</h2>
-          <button onclick="window.switchTab('shop')" data-i18n="seeAll">सभी देखें ›</button>
-        </div>
-        <div id="homePopularRow" class="h-scroll" style="margin-bottom:12px;"></div>
-
-        <!-- Quick Actions Grid -->
-        <div class="section-head">
-          <h2 data-i18n="quickHead">त्वरित सेवाएँ</h2>
-          <span data-i18n="quickSub">1 टैप में खोलें</span>
-        </div>
-        <div class="quick-grid">
-          <div class="quick-tile" onclick="window.switchTab('menu')">
-            <div class="quick-icon">🍽️</div>
-            <div class="quick-label" data-i18n="qLiveMenu">लाइव मेनू</div>
-          </div>
-          <div class="quick-tile" onclick="window.openPartySheet()">
-            <div class="quick-icon">🎉</div>
-            <div class="quick-label" data-i18n="qParty">पार्टी ऑर्डर</div>
-          </div>
-          <div class="quick-tile" onclick="window.openAccountSection('chaipass')">
-            <div class="quick-icon">🎫</div>
-            <div class="quick-label" data-i18n="qChaiPass">चाय पास</div>
-          </div>
-          <div class="quick-tile" onclick="window.openQuizTab()">
-            <div class="quick-icon">🧠</div>
-            <div class="quick-label" data-i18n="qQuiz">चाय क्विज़</div>
-          </div>
-          <div class="quick-tile" onclick="window.openWishTab()">
-            <div class="quick-icon">💌</div>
-            <div class="quick-label" data-i18n="qWishes">विश बोर्ड</div>
-          </div>
-          <div class="quick-tile" onclick="window.openTrackSheet()">
-            <div class="quick-icon">📦</div>
-            <div class="quick-label" data-i18n="qTrack">ऑर्डर ट्रैक</div>
-          </div>
-        </div>
-
         <!-- Kulhad + Daily Shayari -->
         <div class="card-3d">
           <div class="kulhad-top">
@@ -211,8 +199,8 @@
               </svg>
             </div>
             <div>
-              <div style="font-size:17px;color:#1f1610;font-weight:800;">Bachhrawan Swad</div>
-              <div style="font-size:12px;color:#6b5b4f;" data-i18n="tagline">“स्वाद ऐसा जो दिल में बस जाए...”</div>
+              <div style="font-size:17px;color:var(--brand-dark);font-weight:800;">Bachhrawan Swad</div>
+              <div style="font-size:12px;color:var(--text-muted);" data-i18n="tagline">“स्वाद ऐसा जो दिल में बस जाए...”</div>
             </div>
           </div>
           <div id="shayariText" class="shayari-box">...</div>
@@ -232,7 +220,7 @@
         <!-- Brand Info Card -->
         <div class="card-3d" style="margin-top:12px;text-align:center;">
           <div style="font-size:15px;color:#d35400;font-weight:800;" data-i18n="closingLine">जहाँ हर कौर में अपनापन है ❤️</div>
-          <div style="font-size:12px;color:#6b5b4f;margin-top:3px;" data-i18n="addressLine">लालगंज रोड, बछरावाँ, रायबरेली, उत्तर प्रदेश</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px;" data-i18n="addressLine">लालगंज रोड, बछरावाँ, रायबरेली, उत्तर प्रदेश</div>
         </div>
       </section>
 
@@ -243,7 +231,7 @@
           <button id="segDailyMenu" class="seg-btn" onclick="window.setMenuMode('daily')" data-i18n="segDaily">डेली स्पेशल</button>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:#6b5b4f;font-weight:600;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:var(--text-muted);font-weight:600;">
           <span id="menuLastSync">--:--</span>
           <button class="chip-btn" style="padding:5px 10px;" onclick="window.refreshMenus(true)" data-i18n="refreshBtn">↻ रिफ्रेश</button>
         </div>
