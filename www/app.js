@@ -320,6 +320,7 @@ window.closeSheet = function() {
 
 // ---------- Live Shop Timings & IST Clock ----------
 let shopSchedule = { open: '05:00', close: '20:30', pakodaStart: '08:00', pakodaEnd: '13:00' };
+let adminShopOverride = null;
 
 function hhmmToMins(s) {
   const m = String(s || '').match(/^(\d{1,2}):(\d{2})$/);
@@ -355,7 +356,10 @@ function updateClockAndStatus() {
   const pStartM = hhmmToMins(shopSchedule.pakodaStart) ?? 480;
   const pEndM = hhmmToMins(shopSchedule.pakodaEnd) ?? 780;
 
-  const isOpen = nowMins >= openM && nowMins < closeM;
+  let isOpen = nowMins >= openM && nowMins < closeM;
+  if (adminShopOverride && adminShopOverride.isOpen === false) {
+    isOpen = false;
+  }
   const topDot = document.getElementById('topStatusDot');
   const topTxt = document.getElementById('topStatusText');
   const heroPill = document.getElementById('heroLivePill');
@@ -364,6 +368,11 @@ function updateClockAndStatus() {
   if (topTxt) topTxt.textContent = isOpen ? t('openNow') : t('closedNow');
   if (heroPill) heroPill.classList.toggle('closed', !isOpen);
   if (heroLbl) heroLbl.textContent = isOpen ? t('openNow') : t('closedNow');
+
+  const subEl = document.getElementById('heroSubNote');
+  if (subEl && adminShopOverride?.notice) {
+    subEl.textContent = adminShopOverride.notice;
+  }
 
   const tPak = document.getElementById('tPakodaStatus');
   if (tPak) {
@@ -485,32 +494,47 @@ window.shareShayari = function() {
 };
 
 // ---------- Bachhrawan Ki Baatein ----------
+let adminAnnouncements = [];
 function renderBaatein() {
   const row = document.getElementById('baateinRow');
   if (!row) return;
-  row.innerHTML = lang === 'hi' ? `
+  const adminCards = adminAnnouncements.map(a => `
     <div class="card-3d h-card">
-      <div style="font-size:11px;color:#d35400;font-weight:700;">📢 बछरावाँ की बातें</div>
-      <div style="font-size:16px;font-weight:800;margin:4px 0;color:#1f1610;">जल्द नई बातें आएंगी</div>
-      <div style="font-size:12px;color:#6b5b4f;line-height:1.45;">बछरावाँ के मेले, स्थानीय आयोजन और त्योहारों की ताज़ा जानकारी यहीं दिखेगी।</div>
+      <div style="font-size:11px;color:#d35400;font-weight:700;">📢 ${lang === 'hi' ? 'ताज़ा सूचना' : 'Live Update'}</div>
+      <div style="font-size:16px;font-weight:800;margin:4px 0;color:var(--brand-dark);">${esc(a.title || '')}</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">${esc(a.body || '')}</div>
     </div>
+  `).join('');
+
+  const specialCard = lang === 'hi' ? `
     <div class="card-3d h-card">
       <div style="font-size:11px;color:#27ae60;font-weight:700;">☕ सुबह की खासियत</div>
-      <div style="font-size:16px;font-weight:800;margin:4px 0;color:#1f1610;">सुबह 8 से 1 — गेंद पकौड़ा</div>
-      <div style="font-size:12px;color:#6b5b4f;line-height:1.45;">लालगंज रोड, बछरावाँ में हर सुबह ताज़ा कुल्हड़ चाय के साथ गरमा-गरम गेंद पकौड़ा।</div>
+      <div style="font-size:16px;font-weight:800;margin:4px 0;color:var(--brand-dark);">सुबह 8 से 1 — गेंद पकौड़ा</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">लालगंज रोड, बछरावाँ में हर सुबह ताज़ा कुल्हड़ चाय के साथ गरमा-गरम गेंद पकौड़ा।</div>
+    </div>
+  ` : `
+    <div class="card-3d h-card">
+      <div style="font-size:11px;color:#27ae60;font-weight:700;">☕ Morning Special</div>
+      <div style="font-size:16px;font-weight:800;margin:4px 0;color:var(--brand-dark);">8 AM to 1 PM — Gend Pakoda</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">Fresh Kulhad Chai & hot Gend Pakoda every morning at Lalganj Road, Bachhrawan.</div>
+    </div>
+  `;
+
+  const fallbackCard = lang === 'hi' ? `
+    <div class="card-3d h-card">
+      <div style="font-size:11px;color:#d35400;font-weight:700;">📢 बछरावाँ की बातें</div>
+      <div style="font-size:16px;font-weight:800;margin:4px 0;color:var(--brand-dark);">जल्द नई बातें आएंगी</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">बछरावाँ के मेले, स्थानीय आयोजन और त्योहारों की ताज़ा जानकारी यहीं दिखेगी।</div>
     </div>
   ` : `
     <div class="card-3d h-card">
       <div style="font-size:11px;color:#d35400;font-weight:700;">📢 Local Stories</div>
-      <div style="font-size:16px;font-weight:800;margin:4px 0;color:#1f1610;">New updates coming soon</div>
-      <div style="font-size:12px;color:#6b5b4f;line-height:1.45;">Local fairs, festivals, and Bachhrawan community news will appear here.</div>
-    </div>
-    <div class="card-3d h-card">
-      <div style="font-size:11px;color:#27ae60;font-weight:700;">☕ Morning Special</div>
-      <div style="font-size:16px;font-weight:800;margin:4px 0;color:#1f1610;">8 AM to 1 PM — Gend Pakoda</div>
-      <div style="font-size:12px;color:#6b5b4f;line-height:1.45;">Fresh Kulhad Chai & hot Gend Pakoda every morning at Lalganj Road, Bachhrawan.</div>
+      <div style="font-size:16px;font-weight:800;margin:4px 0;color:var(--brand-dark);">New updates coming soon</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">Local fairs, festivals, and Bachhrawan community news will appear here.</div>
     </div>
   `;
+
+  row.innerHTML = adminCards ? (adminCards + specialCard) : (fallbackCard + specialCard);
 }
 
 // ---------- Menus (Live Menu + Daily Special) ----------
@@ -615,7 +639,7 @@ function renderMenuView() {
 }
 
 // ---------- Digihaat-Style Products, Details & Improved Cart ----------
-const SHOP_PRODUCTS = [
+const BASE_SHOP_PRODUCTS = [
   { id: 1, name: 'Masala Samosa', category: 'Snacks', price: 15, unit: 'Per Piece', desc: 'Crispy khasta patti aur masaledar aaloo-matar ki stuffing.', img: 'https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=400' },
   { id: 2, name: 'Desi Mix Pakode', category: 'Snacks', price: 40, unit: 'Per Plate', desc: 'Chane ke besan, hari mirch aur adrak ke kurkure pakode.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' },
   { id: 3, name: 'Khasta Namak Pare', category: 'Snacks', price: 40, unit: '250g Pack', desc: 'Ajwain aur kalonji ke tadke wale crispy namak pare.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' },
@@ -633,6 +657,7 @@ const SHOP_PRODUCTS = [
   { id: 15, name: 'Dry Fruit Kaju Box', category: 'Gift Boxes', price: 850, unit: '1 Kg Box', desc: 'Kaju katli aur roasted dry fruits ka special gifting pack.', img: 'https://images.unsplash.com/photo-1615837136007-701de6015cfb?auto=format&fit=crop&w=400' },
   { id: 16, name: 'Masala Sev Bhujia', category: 'Snacks', price: 90, unit: '500g Pack', desc: 'Bikaneri style chatpati aur kurkuri besan sev bhujia.', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400' }
 ];
+let SHOP_PRODUCTS = [...BASE_SHOP_PRODUCTS];
 let activeCat = 'All';
 let shopPage = 1;
 const SHOP_PER_PAGE = 6;
@@ -1737,7 +1762,80 @@ window.sendWhatsAppOrder = function(totalRs) {
   return origSendWa.call(this, totalRs);
 };
 
+function initAdminLiveSync() {
+  const catImg = {
+    Snacks: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400',
+    Sweets: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400',
+    'Fast Food': 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=400',
+    'Gift Boxes': 'https://images.unsplash.com/photo-1615837136007-701de6015cfb?auto=format&fit=crop&w=400'
+  };
+
+  try {
+    onSnapshot(doc(db, 'app_config', 'shop_status'), (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      adminShopOverride = {
+        isOpen: d.isOpen !== false,
+        openTime: d.openTime || '',
+        closeTime: d.closeTime || '',
+        notice: d.notice || ''
+      };
+      if (/^\d{1,2}:\d{2}$/.test(d.openTime || '')) shopSchedule.open = d.openTime;
+      if (/^\d{1,2}:\d{2}$/.test(d.closeTime || '')) shopSchedule.close = d.closeTime;
+      updateClockAndStatus();
+    }, () => {});
+  } catch {}
+
+  try {
+    onSnapshot(collection(db, 'app_products'), (snap) => {
+      const liveItems = snap.docs
+        .map(d => ({ id: 'adm_' + d.id, ...d.data() }))
+        .filter(p => p.name && p.inStock !== false)
+        .map(p => ({
+          id: p.id,
+          name: String(p.name),
+          category: p.category || 'Snacks',
+          price: Number(p.price) || 0,
+          unit: p.unit || 'Per Plate',
+          desc: p.desc || (lang === 'hi' ? 'ताज़ा बछरावाँ स्वाद स्पेशल।' : 'Fresh Bachhrawan Swad special.'),
+          img: p.img || catImg[p.category] || catImg.Snacks
+        }));
+
+      const liveNames = new Set(liveItems.map(p => p.name.trim().toLowerCase()));
+      const remainingBase = BASE_SHOP_PRODUCTS.filter(b => !liveNames.has(b.name.trim().toLowerCase()));
+      SHOP_PRODUCTS = [...liveItems, ...remainingBase];
+      renderHomePopular();
+      window.renderShop();
+    }, () => {});
+  } catch {}
+
+  try {
+    onSnapshot(query(collection(db, 'app_announcements'), orderBy('createdAt', 'desc')), (snap) => {
+      adminAnnouncements = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderBaatein();
+    }, () => {});
+  } catch {}
+
+  try {
+    onSnapshot(doc(db, 'app_config', 'broadcast'), (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      const title = String(d.title || '').trim();
+      const msg = String(d.message || '').trim();
+      if (!title && !msg) return;
+      const ts = d.updatedAt?.toMillis ? d.updatedAt.toMillis() : (d.updatedAt?.seconds ? d.updatedAt.seconds * 1000 : 0);
+      const lastTs = Number(localStorage.getItem('bs_last_broadcast_ts') || 0);
+      if (ts && ts > lastTs) {
+        localStorage.setItem('bs_last_broadcast_ts', String(ts));
+        sendLocalNotif(title || 'Bachhrawan Swad 📢', msg);
+        showToast(`📢 ${title ? title + ': ' : ''}${msg}`);
+      }
+    }, () => {});
+  } catch {}
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   applyTheme();
   initNotifications();
+  initAdminLiveSync();
 });
